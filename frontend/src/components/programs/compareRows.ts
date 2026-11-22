@@ -4,6 +4,8 @@ import type { Program } from '@/types/program'
 import type { EligibilityResult, FitScoreResult, OpportunityCostResult } from '@/types/results'
 import { ACTIVE_FIT_CRITERIA, bonusAdjustment } from '@/lib/engine/fit'
 import { formatKrw } from '@/lib/display'
+import { ELIGIBILITY_STATUS_OPTIONS, optionLabel } from '@/constants/options'
+import { FIT_V1_STATUS_LABEL, FIT_V1_VERSION } from '@/constants/fitV1'
 import {
   amountsText,
   applyPeriodText,
@@ -58,7 +60,7 @@ export const COMPARE_ROW_GROUPS: { label: string; rows: CompareRow[] }[] = [
     label: '판정',
     rows: [
       { key: 'eligibility', label: '신청 자격', note: '원문 근거 기준' },
-      { key: 'fit', label: '적합도', note: '신청 자격과 별개 · 시험용 v0' },
+      { key: 'fit', label: '적합도', note: '신청 자격과 별개 · 검증 전 시험값' },
       { key: 'checksLeft', label: '확인할 조건', note: '직접 확인 답 반영' },
       { key: 'bonuses', label: '해당 가점·감점', note: '프로필로 확인된 항목만' },
     ],
@@ -94,6 +96,13 @@ export interface CompareContext {
   asOf: IsoDate | null
   /** 해당 가점·감점을 확인할 기업 프로필 */
   profile: CompanyProfile
+}
+
+/** 적합도 점수와 기준 버전. v1이면 'fit-v1 · 검증 전 시험값', 그 밖은 예전 v0 표기 */
+export function fitScoreText(fit: FitScoreResult | null): string | null {
+  if (!fit) return null
+  const tag = fit.criteriaVersion === FIT_V1_VERSION ? `${FIT_V1_VERSION} · ${FIT_V1_STATUS_LABEL}` : '시험용 기준 v0 · 검증 전'
+  return `${fit.score}점 (${tag})`
 }
 
 function checksLeftText(slot: CompareSlot): string | null {
@@ -140,8 +149,10 @@ export function compareCellText(key: CompareRowKey, slot: CompareSlot, ctx: Comp
   const p = slot.program
   if (!p) return null
   switch (key) {
+    case 'eligibility':
+      return slot.eligibility ? (optionLabel(ELIGIBILITY_STATUS_OPTIONS, slot.eligibility.status) ?? null) : null
     case 'fit':
-      return slot.fit ? `${slot.fit.score}점 (시험용 기준 v0 · 검증 전)` : null
+      return fitScoreText(slot.fit)
     case 'checksLeft':
       return checksLeftText(slot)
     case 'bonuses':
@@ -149,7 +160,7 @@ export function compareCellText(key: CompareRowKey, slot: CompareSlot, ctx: Comp
     case 'period':
       return applyPeriodText(p) ?? p.applyPeriodNote
     case 'deadline':
-      if (p.applyEnd === null) return p.applyPeriodNote ? `- (기간 메모: ${p.applyPeriodNote})` : null
+      // 마감일이 없으면 '-' (기간 메모는 접수기간 행에 이미 나온다)
       return deadlineText(p, ctx.asOf)
     case 'support':
       return supportTypesWithNoteText(p)
@@ -186,5 +197,86 @@ export function compareCellText(key: CompareRowKey, slot: CompareSlot, ctx: Comp
       return p.sourceUrl
     default:
       return null
+  }
+}
+
+/* ───────── 차이 나는 항목만 보기 ───────── */
+
+/** 행 분류: 공고마다 값이 다름 · 모두 같음 · 모두 값 없음 */
+export type CompareRowKind = 'diff' | 'same' | 'empty'
+
+export interface ClassifiedRow extends CompareRow {
+  kind: CompareRowKind
+  /** kind가 'same'일 때 공통 값 */
+  sharedValue: string | null
+}
+
+/**
+ * 선택한 공고(빈 슬롯 제외)의 칸 값을 비교해 행을 나눈다. 값의 우열은 보지 않는다.
+ * 공고가 1개 이하이면 모든 행을 'diff'로 둔다 (같음·없음을 묶을 근거가 부족).
+ */
+export function classifyCompareRows(
+  slots: readonly CompareSlot[],
+  valueOf: (key: CompareRowKey, slot: CompareSlot) => string | null,
+): { label: string; rows: ClassifiedRow[] }[] {
+  const filled = slots.filter((slot) => slot.program !== null)
+  return COMPARE_ROW_GROUPS.map((group) => ({
+    label: group.label,
+    rows: group.rows.map((row) => {
+      if (filled.length < 2) return { ...row, kind: 'diff' as const, sharedValue: null }
+      const values = filled.map((slot) => valueOf(row.key, slot))
+      if (values.every((v) => v === null)) return { ...row, kind: 'empty' as const, sharedValue: null }
+      if (values.every((v) => v !== null && v === values[0])) return { ...row, kind: 'same' as const, sharedValue: values[0] ?? null }
+      return { ...row, kind: 'diff' as const, sharedValue: null }
+    }),
+  }))
+}
+
+/* ───────── 한눈에 요약 카드 ───────── */
+
+const FACTOR_SHORT: Record<string, string> = {
+  interest: '관심 분야',
+  industry: '업종',
+  stage: '수출단계',
+  finance: '재무',
+  text: '공고 내용',
+  bonus: '가점',
+}
+
+export interface CompareSummary {
+  /** 마감: D-day 또는 원문 기간 표기. 둘 다 없으면 null */
+  deadline: string | null
+  /** 확인할 조건 수. 판정 전이면 null, 조건을 찾지 못한 공고는 'source' */
+  checksLeft: number | 'source' | null
+  /** 적합도 요소 (가점 제외) — 막대 표시용 */
+  factors: { key: string; label: string; value: number | null; reason: string }[]
+  /** 공고 원문 주소의 도메인 (예: kotra.or.kr) */
+  sourceHost: string | null
+}
+
+export function compareSummary(slot: CompareSlot, ctx: CompareContext): CompareSummary | null {
+  const p = slot.program
+  if (!p) return null
+  const result = slot.eligibility
+  const checksLeft = !result
+    ? null
+    : result.status === 'needs-check' && result.conditions.length === 0
+      ? ('source' as const)
+      : result.needsCheckCount
+  let sourceHost: string | null = null
+  if (p.sourceUrl) {
+    try {
+      sourceHost = new URL(p.sourceUrl).hostname.replace(/^www\./, '')
+    } catch {
+      sourceHost = null
+    }
+  }
+  return {
+    deadline: deadlineText(p, ctx.asOf) ?? applyPeriodText(p) ?? p.applyPeriodNote,
+    checksLeft,
+    factors: (slot.fit?.factors ?? [])
+      .filter((f) => f.key !== 'bonus')
+      .map((f) => ({ key: f.key, label: FACTOR_SHORT[f.key] ?? f.label, value: f.value, reason: f.reason })),
+    sourceHost,
   }
 }

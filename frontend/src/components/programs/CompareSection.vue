@@ -5,19 +5,19 @@
  * 선택은 useCompareSelection 하나로 관리하며, 이 화면에서는 URL 쿼리 compare 와 동기화한다.
  * 선택한 공고가 없으면 열 제목부터 값까지 '-'인 빈 비교 표를 보여 준다. 어떤 공고가 더 좋다고 판단하지 않는다.
  * 기회비용은 데이터 기준일로, 자격 판정은 직접 확인 답(esm.selfChecks.v1)을 반영해 계산한다 (§8.4.2).
+ * 구성 (2026-11-22): 한눈에 보기 카드 → 차이 나는 항목 표(기본) / 모든 항목 → 모두 같음 한 줄 · 원문에 정보 없음 칩 → 참고.
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { IconArrowRight, IconFileDownload, IconLayoutColumns, IconLayoutGrid, IconScale, IconTable, IconTargetArrow, IconX } from '@tabler/icons-vue'
-import SectionCard from '@/components/common/SectionCard.vue'
+import { IconArrowRight, IconFileDownload, IconLayoutColumns, IconLayoutGrid, IconTable, IconX } from '@tabler/icons-vue'
 import NoticeBanner from '@/components/common/NoticeBanner.vue'
-import InfoList from '@/components/common/InfoList.vue'
-import InfoRow from '@/components/common/InfoRow.vue'
 import SegmentedControl from '@/components/common/SegmentedControl.vue'
 import DisabledReason from '@/components/common/DisabledReason.vue'
 import CompareTable from '@/components/programs/CompareTable.vue'
+import CompareSummaryCards from '@/components/programs/CompareSummaryCards.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
-import { compareCellText, type CompareRowKey, type CompareSlot } from '@/components/programs/compareRows'
+import DataValue from '@/components/common/DataValue.vue'
+import { compareCellText, type CompareContext, type CompareRowKey, type CompareSlot } from '@/components/programs/compareRows'
 import { isSourceConnected, programRepository } from '@/repositories'
 import { useProfileStore } from '@/stores/profileStore'
 import { MAX_COMPARE, parseCompareQuery, useCompareSelection } from '@/composables/useCompareSelection'
@@ -117,9 +117,12 @@ const slots = computed<CompareSlot[]>(() =>
 )
 
 const view = ref<'table' | 'cards'>('table')
+/** 표에 보일 행: 차이 나는 항목만(기본) / 모든 항목 */
+const rowMode = ref<'diff' | 'all'>('diff')
 
+const compareContext = computed<CompareContext>(() => ({ asOf: evaluation.asOf, profile: store.state.profile }))
 function valueOf(key: CompareRowKey, slot: CompareSlot): string | null {
-  return compareCellText(key, slot, { asOf: evaluation.asOf, profile: store.state.profile })
+  return compareCellText(key, slot, compareContext.value)
 }
 
 /* 중복수혜·유사사업 요약 (원문 근거만, 판정하지 않음) */
@@ -141,6 +144,10 @@ const slotOptions = [
   { value: '2' as const, label: '2개' },
   { value: '3' as const, label: '3개' },
   { value: '4' as const, label: '4개' },
+]
+const rowModeOptions = [
+  { value: 'diff' as const, label: '차이 나는 항목만' },
+  { value: 'all' as const, label: '모든 항목' },
 ]
 const viewOptions = [
   { value: 'table' as const, label: '표 보기', icon: IconTable },
@@ -190,7 +197,8 @@ onMounted(() => {
     </header>
 
     <div class="compare-section__selection">
-      <ul v-if="chips.length > 0" class="compare-chips" aria-label="선택한 공고">
+      <!-- PDF에서는 빼고(공고 이름은 한눈에 보기 카드에 있다) 화면에서만 보인다 -->
+      <ul v-if="chips.length > 0" class="compare-chips" aria-label="선택한 공고" data-pdf-ignore>
         <li v-for="chip in chips" :key="chip.id" class="compare-chip" :class="{ 'is-missing': chip.missing }">
           <span>
             {{ chip.label }}
@@ -237,6 +245,10 @@ onMounted(() => {
           <SegmentedControl v-model="slotCount" :options="slotOptions" label="비교 칸 수" />
         </div>
         <div class="compare-controls__group">
+          <span class="compare-controls__label">표 항목</span>
+          <SegmentedControl v-model="rowMode" :options="rowModeOptions" label="표 항목" />
+        </div>
+        <div class="compare-controls__group">
           <span class="compare-controls__label">보기 방식</span>
           <SegmentedControl v-model="view" :options="viewOptions" label="보기 방식" />
         </div>
@@ -261,47 +273,33 @@ onMounted(() => {
         </DisabledReason>
       </div>
 
-      <CompareTable :slots="slots" :view="view" :value-of="valueOf" />
+      <CompareSummaryCards :slots="slots" :context="compareContext" />
 
-      <div class="grid-12">
-        <SectionCard
-          class="col-span-12 lg-span-6"
-          title="중복수혜·유사사업 확인"
-          heading-id="duplicate-title"
-          :level="3"
-          :icon="IconTargetArrow"
-          description="같은 기간에 함께 받을 수 없는 지원이 있는지 공고 원문을 근거로 확인합니다."
-        >
-          <InfoList>
-            <InfoRow label="중복수혜 제한 원문" :value="duplicateSummary" />
-            <InfoRow label="선택한 공고 중 같은 그룹" :value="relatedSummary" />
-            <InfoRow label="직접 확인이 필요한 조건" :value="checksSummary" />
-          </InfoList>
-          <p class="fs-sm text-muted-strong mt-3 mb-0">
-            중복수혜나 사업 간 충돌은 시스템이 단정하지 않습니다. 원문의 근거 문구와 출처를 보여 드리고, 직접 확인이
-            필요한 조건을 따로 표시합니다.
-          </p>
-        </SectionCard>
+      <CompareTable :slots="slots" :view="view" :value-of="valueOf" :mode="rowMode" />
 
-        <SectionCard
-          class="col-span-12 lg-span-6"
-          title="준비 부담·기회비용을 볼 때"
-          heading-id="cost-title"
-          :level="3"
-          :icon="IconScale"
-          description="준비 시간, 새로 준비할 서류, 자기부담금, 수행 후 의무를 함께 비교합니다."
-        >
-          <ul class="notes">
-            <li>값마다 산정 근거와 기준일을 함께 표시하며, 근거가 없는 값은 '-'로 둡니다.</li>
-            <li>예상 준비 시간 같은 추정치는 불확실성이 있으므로 참고용으로만 보여 드립니다.</li>
-            <li>정산 방식이 '먼저 집행 후 지급'이면 지원금을 받기 전에 비용을 먼저 내야 합니다.</li>
-            <li>
-              사업마다 목적과 지원 방식이 다르기 때문에 '더 좋다', '가성비가 높다'고 판단하지 않습니다. 우리 회사의 수출
-              계획에 맞는지를 함께 살펴보세요.
-            </li>
-          </ul>
-        </SectionCard>
-      </div>
+      <aside class="compare-notes" aria-labelledby="compare-notes-title">
+        <h3 id="compare-notes-title" class="compare-notes__title">참고</h3>
+        <dl class="compare-notes__facts">
+          <div>
+            <dt>중복수혜 제한 원문</dt>
+            <dd><DataValue :value="duplicateSummary" missing-label="원문 근거 없음" /></dd>
+          </div>
+          <div>
+            <dt>선택한 공고 중 같은 그룹</dt>
+            <dd><DataValue :value="relatedSummary" /></dd>
+          </div>
+          <div>
+            <dt>직접 확인이 필요한 조건</dt>
+            <dd><DataValue :value="checksSummary" /></dd>
+          </div>
+        </dl>
+        <ul class="compare-notes__list">
+          <li>중복수혜나 사업 간 충돌은 시스템이 단정하지 않습니다. 원문의 근거 문구와 출처만 보여 드립니다.</li>
+          <li>값마다 산정 근거와 기준일을 함께 표시하며, 근거가 없는 값은 '-'로 둡니다. 예상 준비 시간 같은 추정치는 참고용입니다.</li>
+          <li>정산 방식이 '먼저 집행 후 지급'이면 지원금을 받기 전에 비용을 먼저 내야 합니다.</li>
+          <li>사업마다 목적과 지원 방식이 달라 '더 좋다', '가성비가 높다'고 판단하지 않습니다. 우리 회사의 수출 계획에 맞는지 함께 살펴보세요.</li>
+        </ul>
+      </aside>
     </div>
   </section>
 </template>
@@ -473,13 +471,47 @@ onMounted(() => {
   margin-top: 0;
 }
 
-.notes {
+.compare-notes {
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--color-border);
+}
+
+.compare-notes__title {
+  margin: 0 0 6px;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
+}
+
+.compare-notes__facts {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 4px var(--space-6);
+  margin: 0 0 6px;
+  font-size: var(--fs-xs);
+}
+
+.compare-notes__facts div {
+  display: flex;
   gap: 6px;
+}
+
+.compare-notes__facts dt {
+  font-weight: var(--fw-regular);
+  color: var(--color-text-muted);
+}
+
+.compare-notes__facts dd {
+  margin: 0;
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.compare-notes__list {
   margin: 0;
   padding-left: var(--space-5);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
 }
 
 @media (max-width: 767.98px) {
