@@ -10,7 +10,7 @@ const connected = isSourceConnected(programRepository.source)
 
 <template>
   <div class="page">
-    <PageHeader title="전체 공고" description="수출지원사업 공고를 검색하고, 필요한 공고를 골라 공고 비교에서 견줘 봅니다." />
+    <PageHeader title="전체 공고" />
 
     <div class="stack">
       <NoticeBanner v-if="!connected" tone="neutral" title="공고 데이터를 준비하고 있습니다">

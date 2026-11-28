@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { IconChevronLeft, IconChevronRight, IconInfoCircle, IconPlus } from '@tabler/icons-vue'
+import { IconChevronLeft, IconChevronRight, IconInfoCircle } from '@tabler/icons-vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import NoticeBanner from '@/components/common/NoticeBanner.vue'
-import ActionButton from '@/components/common/ActionButton.vue'
 import MonthCalendar from '@/components/calendar/MonthCalendar.vue'
 import CalendarDayDialog from '@/components/calendar/CalendarDayDialog.vue'
 import { CALENDAR_EVENT_SHORT_LABEL, CALENDAR_EVENT_TYPE_OPTIONS } from '@/constants/options'
@@ -81,7 +80,7 @@ function openDay(date: string) {
 
 <template>
   <div class="page">
-    <PageHeader title="공고 달력" description="공고의 접수 시작·마감, 발표·협약일을 달력으로 확인합니다." />
+    <PageHeader title="공고 달력" />
 
     <div class="stack">
       <NoticeBanner v-if="loadFailed" tone="danger" title="공고를 불러오지 못했습니다" alert>
@@ -154,14 +153,6 @@ function openDay(date: string) {
           @select="onSelect"
           @open="openDay"
         />
-
-        <footer class="calendar-card__footer">
-          <div class="calendar-card__goal">
-            <ActionButton :icon="IconPlus" size="sm" disabled describedby="goal-reason">개인 준비 목표 추가</ActionButton>
-            <!-- 화면에는 보이지 않고, 화면낭독기에만 비활성 이유를 알린다 -->
-            <span id="goal-reason" class="visually-hidden">준비 중인 사업이 연결된 후 서류 준비 목표일을 추가할 수 있습니다.</span>
-          </div>
-        </footer>
       </section>
     </div>
 
@@ -264,28 +255,6 @@ function openDay(date: string) {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-}
-
-.calendar-card__footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: var(--space-3) var(--space-5);
-}
-
-.calendar-card__footer .calendar-card__help {
-  flex: 1 1 320px;
-  margin: 0;
-}
-
-.calendar-card__goal {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  max-width: 360px;
-  text-align: right;
 }
 
 /* ⓘ 일정 유형 안내 (마우스 올림·초점) */
@@ -399,11 +368,6 @@ function openDay(date: string) {
 }
 
 @media (max-width: 767.98px) {
-  .calendar-card__goal {
-    align-items: flex-start;
-    text-align: left;
-  }
-
   .type-info__tip {
     width: min(300px, calc(100vw - 48px));
   }

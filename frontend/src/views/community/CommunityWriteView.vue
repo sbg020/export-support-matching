@@ -105,7 +105,7 @@ function toggleOutcome(value: ReviewAnswers['outcomes'][number], checked: boolea
 
 <template>
   <div class="page">
-    <PageHeader :title="`${definition.label} 글쓰기`" :description="definition.authorRule">
+    <PageHeader :title="`${definition.label} 글쓰기`">
       <template #actions>
         <RouterLink :to="{ name: definition.routeName }" class="btn btn-secondary">
           <IconArrowLeft :size="18" stroke-width="2" aria-hidden="true" />

@@ -45,7 +45,7 @@ function pipelineCount(key: (typeof ADMIN_PIPELINE_STEPS)[number]['key']): numbe
 
 <template>
   <div class="page">
-    <PageHeader title="관리자 홈" description="오늘 수집한 공고와 검수할 일을 한눈에 확인합니다.">
+    <PageHeader title="관리자 홈">
       <template #meta>
         <span class="fs-sm text-muted-strong">집계 시각</span>
         <strong class="text-heading"><DataValue :value="dashboard?.asOf ?? null" :format="formatDateTime" /></strong>

@@ -84,7 +84,6 @@ const notice = computed(() => item.value?.notice ?? null)
   <div class="page">
     <PageHeader
       title="공고 검수"
-      description="자동으로 읽은 자격 조건을 원문과 나란히 비교해 확인한 뒤 승인합니다. 승인한 공고만 사용자에게 보입니다."
     />
 
     <div class="stack">

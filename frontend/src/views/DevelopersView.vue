@@ -37,7 +37,6 @@ const CHECK_EXAMPLE = `curl -X POST -H "X-API-Key: 발급받은_키" -H "Content
   <div class="page">
     <PageHeader
       title="개발자 안내 (공개 API)"
-      description="Export Compass에 게시된 수출지원사업 공고와 신청 자격 판정을 다른 서비스에서 읽을 수 있는 읽기 전용 API입니다."
     />
 
     <div class="stack">

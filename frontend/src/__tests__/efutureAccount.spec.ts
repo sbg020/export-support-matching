@@ -10,7 +10,8 @@ import { evaluateAll } from '@/lib/engine/evaluateAll'
 import { industryTagsForKsic } from '@/constants/ksicIndustryTags'
 import { SITE_TODAY } from '@/lib/siteClock'
 import { createEfutureCommonChecks, createEfutureProfile, EFUTURE_EXPORT_KRW } from '@/data/efutureAccountProfile'
-import { applyAccountScope, resetTestAccountData } from '@/stores/accountScope'
+import { applyAccountScope, resetTestAccountData, TEST_SEED_FLAG_KEY } from '@/stores/accountScope'
+import { createEfutureDocuments, createEfutureRecords } from '@/data/efutureAccountRecords'
 import { useProfileStore } from '@/stores/profileStore'
 import { useApplicationStore } from '@/stores/applicationStore'
 import { useTrackingStore } from '@/stores/trackingStore'
@@ -96,12 +97,13 @@ describe('이퓨쳐 재무 비율·수출단계·재무 원형', () => {
 describe('이퓨쳐 계정별 저장', () => {
   beforeEach(resetStores)
 
-  it('처음 로그인하면 이퓨쳐 프로필이 USER 전용 키에 들어가고, TEST 임시 기록은 넣지 않는다', () => {
+  it('처음 로그인하면 이퓨쳐 프로필과 이퓨쳐 임시 기록(나의 사업 관리 10건·서류함 14건)이 USER 전용 키에 들어간다', () => {
     applyAccountScope(EFUTURE_USER)
     expect(useProfileStore().state.profile.companyName).toBe('이퓨쳐')
     expect(localStorage.getItem(`${PROFILE_STORAGE_KEY}:account:USER`)).not.toBeNull()
-    expect(useApplicationStore().records.value).toEqual([])
-    expect(useTrackingStore().documents.value).toEqual([])
+    expect(useApplicationStore().records.value).toEqual(createEfutureRecords())
+    expect(useTrackingStore().documents.value).toEqual(createEfutureDocuments())
+    expect(localStorage.getItem(`${TEST_SEED_FLAG_KEY}:account:USER`)).not.toBeNull()
   })
 
   it('TEST 계정과 저장이 섞이지 않고, 초기화는 이퓨쳐 값으로 되돌린다', () => {

@@ -117,7 +117,6 @@ const timeText = (date: Date) => date.toLocaleTimeString('ko-KR', { hour: '2-dig
   <div class="page">
     <PageHeader
       :title="`${sourceName} CSV 업로드`"
-      :description="`${sourceName} 공고는 API가 없어 정해진 양식의 CSV 파일로 직접 올립니다. 올린 공고는 검수 대기로 들어갑니다.`"
     />
 
     <div class="stack">

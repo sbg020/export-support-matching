@@ -47,7 +47,6 @@ import { useToast } from '@/stores/toastStore'
 import { useSelfChecks } from '@/stores/selfCheckStore'
 import { compareToggleMessage, useCompareSelection } from '@/composables/useCompareSelection'
 import { useProgramEvaluations } from '@/composables/useProgramEvaluations'
-import { formatDate } from '@/lib/display'
 import {
   agencyTypeText,
   amountsText,
@@ -142,9 +141,6 @@ const targetStagesText = computed(() => {
   if (!stages) return null
   return stages.length > 0 ? stages.map((s) => exportStageText(s)).join(', ') : '명시 없음'
 })
-const verdictBasis = computed(() =>
-  eligibility.value ? `${formatDate(eligibility.value.basisDate)} · ${eligibility.value.engineVersion}` : null,
-)
 const duplicateText = computed(() =>
   p.value?.duplicateSupportNotes ? p.value.duplicateSupportNotes.map((n) => `“${n.quote}”`).join(' ') : null,
 )
@@ -197,12 +193,11 @@ function clearSelfChecks() {
   toast.show('직접 확인한 답을 모두 지웠습니다.', 'info')
 }
 
-const formatConditionCount = (n: number) => `${n}개`
 </script>
 
 <template>
   <div class="page">
-    <PageHeader :title="pageTitle" description="지원 내용, 신청 자격, 적합도, 신청 준비, 기회비용을 순서대로 확인합니다.">
+    <PageHeader :title="pageTitle">
       <template #meta>
         <span class="fs-sm text-muted-strong">접수상태</span>
         <strong class="text-heading"><DataValue :value="receptionStatusWithBasisText(p)" /></strong>
@@ -341,13 +336,9 @@ const formatConditionCount = (n: number) => `${n}개`
         id="section-support"
         title="무엇을 지원받나요?"
         heading-id="section-support-title"
-        description="쉬운 설명·지원 대상·활용 예는 원문 검수 후 채웁니다. 원문에 없는 설명은 만들지 않습니다."
         :icon="IconFileText"
       >
         <InfoList>
-          <InfoRow label="쉬운 설명" :value="p?.summaryEasy ?? null" />
-          <InfoRow label="지원 대상" :value="p?.targetDescription ?? null" />
-          <InfoRow label="활용 예" :value="p?.useExamples ? p.useExamples.join(' / ') : null" />
           <InfoRow label="관련 관심 분야" :value="supportAreasLabelText(p)" />
           <InfoRow label="세부 분야 분류 근거" :value="categoryEvidence" />
         </InfoList>
@@ -358,33 +349,10 @@ const formatConditionCount = (n: number) => `${n}개`
         id="section-eligibility"
         title="우리 회사가 신청할 수 있나요?"
         heading-id="section-eligibility-title"
-        description="공고의 자격 조건마다 충족·미충족·확인 필요를 원문 근거와 함께 보여 드립니다."
         :icon="IconCircleCheck"
       >
-        <div class="verdict">
-          <div class="verdict__item">
-            <p class="verdict__label">신청 자격</p>
-            <EligibilityBadge
-              :status="eligibility?.status ?? null"
-              :self-checked-count="eligibility?.selfCheckedCount ?? 0"
-            />
-          </div>
-          <div class="verdict__item">
-            <p class="verdict__label">확인 필요 조건</p>
-            <DataValue
-              :value="result?.tab?.noConditions ? null : (eligibility?.needsCheckCount ?? null)"
-              :format="formatConditionCount"
-              missing-label="자격 조건 원문 확인"
-            />
-          </div>
-          <div class="verdict__item">
-            <p class="verdict__label">판정 기준일 · 버전</p>
-            <DataValue :value="verdictBasis" />
-          </div>
-        </div>
-
         <template v-if="eligibility && p && result?.tab">
-          <EligibilityTabPanel class="mt-4" :program="p" :evaluation="result" />
+          <EligibilityTabPanel :program="p" :evaluation="result" />
           <NoticeBanner v-if="selfChecks.hasAny.value" class="mt-4" tone="neutral">
             직접 확인한 답은 이 기기에만 저장되며, 판정 결과에 '기업 확인'으로 표시됩니다.
             <template #actions>
@@ -394,7 +362,6 @@ const formatConditionCount = (n: number) => `${n}개`
         </template>
         <EmptyState
           v-else
-          class="mt-4"
           :icon="IconChecklist"
           :title="p ? '자격 조건 초안이 없습니다' : '확인할 자격 조건이 없습니다'"
           description="공고의 자격 조건과 원문 근거가 등록되면 조건별로 충족·미충족·확인 필요를 보여 드립니다. 근거 없이 판정하지 않습니다."
@@ -414,7 +381,6 @@ const formatConditionCount = (n: number) => `${n}개`
         id="section-fit"
         title="얼마나 잘 맞나요?"
         heading-id="section-fit-title"
-        description="신청 자격과는 별개로 계산하며, 신청 가능 공고에만 보여 드립니다. 4개 요소(관심 분야·업종·수출단계·재무, 각 25%)의 검증 전 시험값입니다."
         :icon="IconTargetArrow"
       >
         <FitBreakdownTable
@@ -423,6 +389,7 @@ const formatConditionCount = (n: number) => `${n}개`
           :eligibility-status="eligibility?.status ?? null"
           :basis-date="fit?.basisDate ?? evaluation.asOf"
           id-prefix="detail-fit"
+          hide-meta
         />
       </SectionCard>
 
@@ -472,8 +439,6 @@ const formatConditionCount = (n: number) => `${n}개`
             <span v-else>공고 원문 <DataValue :value="null" missing-label="없음" /></span>
           </InfoRow>
           <InfoRow label="원문 파일" :value="p?.sourceFile ?? null" />
-          <InfoRow label="원문 게시일" :value="p?.sourcePublishedAt ?? null" :format="formatDate" />
-          <InfoRow label="내용 확인일 (검수)" :value="p?.verifiedAt ?? null" :format="formatDate" />
           <InfoRow label="데이터 상태" :value="dataStateText(p)" />
           <InfoRow label="공고 ID" :value="p?.id ?? null" />
           <InfoRow label="중복수혜 관련 원문" :value="duplicateText" />
@@ -559,21 +524,9 @@ const formatConditionCount = (n: number) => `${n}개`
   color: var(--color-primary-strong);
 }
 
-.verdict {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
-  border: 1px solid var(--color-border);
-}
-
-.verdict__label {
-  margin-bottom: 6px;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-semibold);
-  color: var(--color-text-muted);
+/* 상세 화면의 카드 제목은 다른 화면보다 조금 크게 */
+.page :deep(.section-card__title) {
+  font-size: 1.25rem; /* 20px */
 }
 
 .legend {
@@ -624,9 +577,6 @@ const formatConditionCount = (n: number) => `${n}개`
 }
 
 @media (max-width: 767.98px) {
-  .verdict {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .prep-grid {
     grid-template-columns: minmax(0, 1fr);
   }

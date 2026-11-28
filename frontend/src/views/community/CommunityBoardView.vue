@@ -119,7 +119,7 @@ async function onWrite() {
 
 <template>
   <div class="page">
-    <PageHeader :title="definition.label" :description="definition.description" />
+    <PageHeader :title="definition.label" />
 
     <div class="stack">
       <div class="board-tools surface-card">

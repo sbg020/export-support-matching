@@ -151,7 +151,7 @@ describe('계정별 저장 (테스트 계정만 전용 키)', () => {
     const accountKeys = Object.keys(localStorage).filter((k) => k.includes(':account:TEST'))
     // 테스트 계정 전용 키: 프로필 · 직접 확인 · 나의 사업 관리 · 서류함 · 임시 기록 넣음 표시
     expect(accountKeys.sort()).toEqual(
-      [TEST_PROFILE_KEY, TEST_SELF_CHECK_KEY, ...['esm.applicationRecords.v1', 'esm.documents.v1', 'esm.testSeed.v1'].map((k) => `${k}:account:TEST`)].sort(),
+      [TEST_PROFILE_KEY, TEST_SELF_CHECK_KEY, ...['esm.applicationRecords.v1', 'esm.documents.v1', 'esm.testSeed.v2'].map((k) => `${k}:account:TEST`)].sort(),
     )
 
     expect(resetTestAccountData()).toBe(true)
@@ -160,12 +160,12 @@ describe('계정별 저장 (테스트 계정만 전용 키)', () => {
     expect(localStorage.getItem(PROFILE_STORAGE_KEY)).toBeNull()
   })
 
-  it('처음 로그인할 때만 나의 사업 관리 8건·서류함 7건을 넣고, 지운 기록은 다시 넣지 않는다', () => {
+  it('처음 로그인할 때만 나의 사업 관리 8건·서류함 15건을 넣고, 지운 기록은 다시 넣지 않는다', () => {
     applyAccountScope(TEST_USER)
     const applications = useApplicationStore()
     const tracking = useTrackingStore()
     expect(applications.records.value).toHaveLength(8)
-    expect(tracking.documents.value).toHaveLength(7)
+    expect(tracking.documents.value).toHaveLength(15)
     expect(applications.byTab('interested')).toHaveLength(3)
     expect(applications.records.value.filter((r) => r.status === 'preparing')).toHaveLength(2)
     // 사용자가 기록을 지운 뒤 다시 로그인해도 살려내지 않는다

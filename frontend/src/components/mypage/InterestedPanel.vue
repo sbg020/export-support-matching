@@ -6,20 +6,33 @@ import SectionCard from '@/components/common/SectionCard.vue'
 import StatTile from '@/components/common/StatTile.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import { useApplicationStore } from '@/stores/applicationStore'
+import { useProgramEvaluations } from '@/composables/useProgramEvaluations'
+import { savedProgramStats } from '@/lib/savedProgramStats'
 import ApplicationRecordTable from './ApplicationRecordTable.vue'
 
 const applications = useApplicationStore()
+const evaluation = useProgramEvaluations()
 const records = computed(() => applications.records.value.filter((r) => r.status === 'interested'))
 const savedCount = computed(() => (records.value.length > 0 ? `${records.value.length}건` : null))
+
+/** 접수 중·마감 임박(14일 안)·신청 가능: 저장한 공고와 데이터 기준일로 센다. 기록이나 기준일이 없으면 '-' */
+const stats = computed(() => {
+  const asOf = evaluation.asOf
+  if (records.value.length === 0 || asOf === null || !evaluation.ready.value) return null
+  const ids = new Set(records.value.map((r) => r.programId))
+  const programs = evaluation.programs.value.filter((p) => ids.has(p.id))
+  return savedProgramStats(programs, asOf, (id) => evaluation.get(id)?.tab?.tab === 'eligible')
+})
+const countText = (n: number | undefined) => (n === undefined ? null : `${n}건`)
 </script>
 
 <template>
   <div class="stack">
     <div class="tile-grid">
       <StatTile label="저장한 사업" :value="savedCount" :icon="IconBookmark" />
-      <StatTile label="접수 중" :value="null" :icon="IconListDetails" tone="secondary" />
-      <StatTile label="마감 임박" :value="null" :icon="IconClock" tone="accent" />
-      <StatTile label="신청 가능" :value="null" :icon="IconCircleCheck" tone="neutral" />
+      <StatTile label="접수 중" :value="countText(stats?.open)" :icon="IconListDetails" tone="secondary" />
+      <StatTile label="마감 임박" :value="countText(stats?.deadlineSoon)" :icon="IconClock" tone="accent" hint="14일 안에 마감" />
+      <StatTile label="신청 가능" :value="countText(stats?.eligible)" :icon="IconCircleCheck" tone="neutral" />
     </div>
 
     <SectionCard title="저장한 사업 목록" heading-id="saved-list-title" :icon="IconBookmark">

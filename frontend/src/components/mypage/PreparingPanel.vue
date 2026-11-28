@@ -21,7 +21,7 @@ import { useApplicationStore } from '@/stores/applicationStore'
 import { useTrackingStore } from '@/stores/trackingStore'
 import { programRepository } from '@/repositories'
 import { programTitleText } from '@/lib/programDisplay'
-import { formatDateCompact } from '@/lib/display'
+import { formatDateCompact, formatDateTime } from '@/lib/display'
 import { DOCUMENT_STATUS_LABEL } from '@/lib/documentVault'
 import type { Program } from '@/types/program'
 import ApplicationRecordTable from './ApplicationRecordTable.vue'
@@ -80,6 +80,13 @@ const planLinks = computed(() =>
     }))
     .filter((x) => x.document),
 )
+/** 연결된 사업계획서의 마지막 수정 시각 (서류함 기록의 저장 시각, 없으면 작성 시작일) */
+const planUpdatedAt = computed(() => {
+  const document = planLinks.value[0]?.document
+  if (!document) return null
+  if (document.uploadedAt) return formatDateTime(document.uploadedAt)
+  return document.issuedOn ? formatDateCompact(document.issuedOn) : null
+})
 </script>
 
 <template>
@@ -151,7 +158,7 @@ const planLinks = computed(() =>
               label="연결된 사업"
               :value="planLinks[0] ? (programTitleText(programs.get(planLinks[0].record.programId) ?? null) ?? planLinks[0].record.programId) : null"
             />
-            <InfoRow label="마지막 수정" :value="null" />
+            <InfoRow label="마지막 수정" :value="planUpdatedAt" />
           </InfoList>
           <div class="action-row mt-4">
             <ActionButton :icon="IconLink" disabled describedby="prep-plan-reason">사업계획서 연결하기</ActionButton>

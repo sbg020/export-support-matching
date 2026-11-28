@@ -10,7 +10,6 @@ import CompareSection from '@/components/programs/CompareSection.vue'
   <div class="page">
     <PageHeader
       title="공고 비교"
-      description="담아 둔 공고를 2~4개까지 나란히 놓고 신청 자격, 적합도, 지원 내용, 준비 부담을 견줘 봅니다."
     />
     <CompareSection />
   </div>

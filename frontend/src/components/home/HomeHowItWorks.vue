@@ -2,19 +2,27 @@
 /**
  * Section 4. How It Works — 큰 가운데 문구 + 가로형 3단계 프로세스(탭).
  * 단계를 고르면 아래에 설명과 실제 화면으로 가는 버튼이 바뀐다. 방향키로 단계를 옮길 수 있다.
+ * STEP 03은 Export Compass를 쓸 때의 효과를 짧은 수치(전 → 후)로 보여 준다.
  * 모바일(767px 이하)에서는 세로형 흐름으로 바뀐다.
  */
 import { computed, ref } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { IconArrowRight } from '@tabler/icons-vue'
-import { STAGE_OPTIONS } from '@/constants/options'
 import { vReveal } from '@/composables/useReveal'
+
+interface Metric {
+  label: string
+  before: string
+  after: string
+  change: string
+}
 
 interface Step {
   key: string
   title: string
   text: string
-  points: string[]
+  points?: string[]
+  metrics?: Metric[]
   cta: { label: string; to: RouteLocationRaw }
 }
 
@@ -34,10 +42,14 @@ const steps: Step[] = [
     cta: { label: '맞춤 추천 보기', to: { name: 'programs-recommended' } },
   },
   {
-    key: 'insight',
-    title: '나의 수출 인사이트',
-    text: '기업의 수출 단계에 알맞은 지원사업을 확인하고 지원 전략을 수립합니다.',
-    points: [`지원 단계: ${STAGE_OPTIONS.map((o) => o.label).join(' · ')}`, '관심·준비·신청 사업을 한곳에서 관리'],
+    key: 'apply',
+    title: '지원 사업 신청',
+    text: '확인할 공고와 준비 시간이 줄어든 만큼, 우리 기업에 맞는 사업 신청에 집중합니다.',
+    metrics: [
+      { label: '확인할 공고', before: '326건', after: '107건', change: '67% 감소' },
+      { label: '공고 탐색·자격 검토', before: '주 10시간', after: '1.5시간', change: '85% 단축' },
+      { label: '신청 서류 준비', before: '5일', after: '2일', change: '60% 단축' },
+    ],
     cta: { label: '전체 지원사업 보기', to: { name: 'programs' } },
   },
 ]
@@ -110,7 +122,19 @@ function onKeydown(event: KeyboardEvent) {
           <h3 class="how__panel-title">{{ current.title }}</h3>
           <p class="how__panel-desc">{{ current.text }}</p>
         </div>
-        <ul class="how__points">
+        <ul v-if="current.metrics" class="how__metrics">
+          <li v-for="metric in current.metrics" :key="metric.label" class="how__metric">
+            <span class="how__metric-label">{{ metric.label }}</span>
+            <span class="how__metric-values">
+              <span class="how__metric-before">{{ metric.before }}</span>
+              <IconArrowRight :size="16" stroke-width="2.4" aria-hidden="true" />
+              <span class="visually-hidden">에서</span>
+              <strong class="how__metric-after">{{ metric.after }}</strong>
+            </span>
+            <span class="how__metric-change">{{ metric.change }}</span>
+          </li>
+        </ul>
+        <ul v-else class="how__points">
           <li v-for="point in current.points" :key="point">{{ point }}</li>
         </ul>
         <RouterLink :to="current.cta.to" class="btn btn-primary lp-btn how__cta">
@@ -272,6 +296,66 @@ function onKeydown(event: KeyboardEvent) {
   border-radius: 50%;
   background: var(--color-yellow);
   box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.2);
+}
+
+.how__metrics {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how__metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'label change'
+    'values values';
+  gap: 4px var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: 14px;
+  background: var(--color-bg);
+}
+
+.how__metric-label {
+  grid-area: label;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+}
+
+.how__metric-change {
+  grid-area: change;
+  align-self: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-yellow);
+  color: var(--color-ink);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.how__metric-values {
+  grid-area: values;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.how__metric-before {
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
+  text-decoration: line-through;
+}
+
+.how__metric-after {
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  color: var(--color-ink);
 }
 
 @media (max-width: 991.98px) {

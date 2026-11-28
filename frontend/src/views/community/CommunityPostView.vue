@@ -62,7 +62,7 @@ async function requireLogin() {
 
 <template>
   <div class="page">
-    <PageHeader :title="post?.title ?? '글 보기'" :description="definition.label">
+    <PageHeader :title="post?.title ?? '글 보기'">
       <template #actions>
         <RouterLink :to="{ name: definition.routeName }" class="btn btn-secondary">
           <IconArrowLeft :size="18" stroke-width="2" aria-hidden="true" />

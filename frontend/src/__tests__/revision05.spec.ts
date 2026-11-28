@@ -112,9 +112,12 @@ describe('메인 랜딩페이지', () => {
     )
     const text = wrapper.text()
     for (const phrase of ['흩어진 공고', '복잡한 신청 자격', '불분명한 지원 전략']) expect(text).toContain(phrase)
-    for (const phrase of ['기업정보 기반 맞춤 매칭', '신청 자격 사전 검토', '지원사업 적합도 분석', '단계별 수출 인사이트']) {
+    for (const phrase of ['기업정보 기반 맞춤 매칭', '신청 자격 사전 검토', '지원사업 적합도 분석']) {
       expect(text).toContain(phrase)
     }
+    // 4번째 카드(단계별 수출 인사이트)는 삭제했다
+    expect(text).not.toContain('단계별 수출 인사이트')
+    expect(wrapper.findAll('.solution__track .feature')).toHaveLength(3)
     expect(wrapper.find('#home-hero').exists()).toBe(true)
   })
 
@@ -157,7 +160,13 @@ describe('메인 랜딩페이지', () => {
     expect(tabs()[1]!.attributes('aria-selected')).toBe('true')
     expect(wrapper.get('#how-panel a').attributes('href')).toBe('/programs/recommended')
     await tabs()[2]!.trigger('click')
-    expect(wrapper.get('#how-panel').text()).toContain('나의 수출 인사이트')
+    expect(wrapper.get('#how-panel').text()).toContain('지원 사업 신청')
+    expect(wrapper.findAll('#how-panel .how__metric').map((m) => m.get('.how__metric-label').text())).toEqual([
+      '확인할 공고',
+      '공고 탐색·자격 검토',
+      '신청 서류 준비',
+    ])
+    expect(wrapper.get('#how-panel').text()).not.toContain('가정')
     expect(wrapper.get('#how-panel a').attributes('href')).toBe('/programs')
   })
 

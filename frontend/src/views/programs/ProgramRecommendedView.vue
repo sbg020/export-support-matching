@@ -1,20 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { IconCircleCheck, IconCircleX, IconHelpCircle, IconScale, IconTargetArrow } from '@tabler/icons-vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
-import DataValue from '@/components/common/DataValue.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import RecommendationList from '@/components/programs/RecommendationList.vue'
 import CommonChecksPanel from '@/components/programs/CommonChecksPanel.vue'
 import CompareDock from '@/components/programs/CompareDock.vue'
-import ProfileStatusBadge from '@/components/diagnose/ProfileStatusBadge.vue'
-import { useProfileStore } from '@/stores/profileStore'
 import { FIT_V1_LABEL, FIT_V1_STATUS_LABEL, FIT_V1_VERSION, FIT_V1_WEIGHTS, FINANCE_ASSUMPTION_NOTE, FIT_V1_MAPPING_VERSIONS, type FitV1FactorKey } from '@/constants/fitV1'
 import { isSourceConnected, programRepository } from '@/repositories'
 
-const store = useProfileStore()
-const status = computed(() => store.assessment.value.status)
-const companyName = computed(() => store.state.profile.companyName)
 /** 적합도 v1 가중치 (REVISION_05 §6.4) */
 const weightText = (Object.keys(FIT_V1_WEIGHTS) as FitV1FactorKey[])
   .map((key) => `${FIT_V1_LABEL[key]} ${Math.round(FIT_V1_WEIGHTS[key] * 100)}`)
@@ -24,19 +17,7 @@ const connected = isSourceConnected(programRepository.source)
 
 <template>
   <div class="page">
-    <PageHeader
-      title="맞춤 추천"
-      description="입력한 기업정보를 기준으로 공고를 신청 가능 여부와 적합도 순으로 보여 드립니다."
-    >
-      <template #meta>
-        <span class="fs-sm text-muted-strong">기준 프로필</span>
-        <strong class="text-heading"><DataValue :value="companyName" missing-label="기업명 미입력" /></strong>
-        <ProfileStatusBadge :status="status" size="sm" />
-        <RouterLink :to="{ name: 'company-profile' }" class="fs-sm">
-          {{ status === 'empty' ? '기업정보 입력하기' : '기업정보 수정' }}
-        </RouterLink>
-      </template>
-    </PageHeader>
+    <PageHeader title="맞춤 추천" />
 
     <div class="stack">
       <CommonChecksPanel v-if="connected" />

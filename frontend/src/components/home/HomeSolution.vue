@@ -1,14 +1,13 @@
 <script setup lang="ts">
 /**
- * Section 3. Solution — 왼쪽 큰 제목과 이전·다음 버튼, 오른쪽 가로로 넘기는 기능 카드 4개.
+ * Section 3. Solution — 왼쪽 큰 제목과 이전·다음 버튼, 오른쪽 가로로 넘기는 기능 카드 3개.
  * 카드 안 작은 UI는 서비스의 실제 기준을 그대로 보여 준다:
- * 적합도 v1 가중치(FIT_V1_WEIGHTS, REVISION_05 §6.4), 조건 판정 상태 3가지, 지원 단계 4개와 세부 분야 매핑.
+ * 적합도 v1 가중치(FIT_V1_WEIGHTS, REVISION_05 §6.4), 조건 판정 상태 3가지.
  * 기업 조건 값만 예시다(예시 표시).
  */
 import { ref } from 'vue'
 import { IconArrowLeft, IconArrowRight, IconCircleCheck, IconCircleX, IconHelpCircle } from '@tabler/icons-vue'
-import { CONDITION_STATUS_OPTIONS, STAGE_OPTIONS, optionLabel } from '@/constants/options'
-import { CATEGORIES_BY_PRIMARY_PHASE, categoryName } from '@/constants/categories'
+import { CONDITION_STATUS_OPTIONS, optionLabel } from '@/constants/options'
 import { FIT_V1_LABEL, FIT_V1_STATUS_LABEL, FIT_V1_VERSION, FIT_V1_WEIGHTS, type FitV1FactorKey } from '@/constants/fitV1'
 import { EXAMPLE_COMPANY } from '@/constants/landing'
 import { vReveal } from '@/composables/useReveal'
@@ -19,7 +18,6 @@ const features = [
   { key: 'match', label: '매칭', title: '기업정보 기반 맞춤 매칭', text: '업종, 매출액, 수출실적, 소재지를 바탕으로 관련 지원사업을 추천합니다.', tone: 'dark' },
   { key: 'eligibility', label: '자격 검토', title: '신청 자격 사전 검토', text: '사업별 필수 요건을 원문 근거와 대조해 충족 · 미충족 · 확인 필요로 나눕니다.', tone: 'yellow' },
   { key: 'fit', label: '적합도', title: '지원사업 적합도 분석', text: '기업 특성과 지원사업의 관련성을 점수로 나타내 추천 우선순위를 정합니다.', tone: 'light' },
-  { key: 'insight', label: '인사이트', title: '단계별 수출 인사이트', text: '수출준비부터 사후관리까지, 단계에 맞는 지원 분야를 살펴볼 수 있습니다.', tone: 'white' },
 ] as const
 
 const statusIcon = { met: IconCircleCheck, unmet: IconCircleX, 'needs-check': IconHelpCircle } as const
@@ -34,12 +32,6 @@ const fitRows = (Object.keys(FIT_V1_WEIGHTS) as FitV1FactorKey[]).map((key) => (
   key,
   label: FIT_V1_LABEL[key],
   weight: FIT_V1_WEIGHTS[key],
-}))
-
-const phaseRows = CATEGORIES_BY_PRIMARY_PHASE.map((row) => ({
-  stage: optionLabel(STAGE_OPTIONS, row.stage),
-  categories: row.codes.slice(0, 2).map(categoryName),
-  more: Math.max(0, row.codes.length - 2),
 }))
 
 /** 이전·다음: 카드 하나 폭만큼 가로로 넘긴다 */
@@ -73,7 +65,7 @@ function scrollBy(direction: 1 | -1) {
         </div>
       </div>
 
-      <ul ref="trackRef" class="solution__track" tabindex="0" aria-label="주요 기능 4가지 (가로로 넘겨 보기)">
+      <ul ref="trackRef" class="solution__track" tabindex="0" aria-label="주요 기능 3가지 (가로로 넘겨 보기)">
         <li v-for="(feature, index) in features" :key="feature.key" class="feature" :class="`is-${feature.tone}`">
           <p class="feature__label">{{ String(index + 1).padStart(2, '0') }} · {{ feature.label }}</p>
           <h3 class="feature__title">{{ feature.title }}</h3>
@@ -100,7 +92,7 @@ function scrollBy(direction: 1 | -1) {
               </li>
             </ul>
 
-            <template v-else-if="feature.key === 'fit'">
+            <template v-else>
               <ul class="ui-fit">
                 <li v-for="row in fitRows" :key="row.key">
                   <span class="ui-fit__label">{{ row.label }}</span>
@@ -112,15 +104,6 @@ function scrollBy(direction: 1 | -1) {
                 현재 가중치 {{ FIT_V1_VERSION }} · {{ FIT_V1_STATUS_LABEL }} · 신청 가능 공고만 계산
               </p>
             </template>
-
-            <ul v-else class="ui-phases">
-              <li v-for="row in phaseRows" :key="row.stage ?? ''">
-                <span class="ui-phases__stage">{{ row.stage }}</span>
-                <span class="ui-phases__cats">
-                  {{ row.categories.join(' · ') }}<template v-if="row.more"> 외 {{ row.more }}개</template>
-                </span>
-              </li>
-            </ul>
           </div>
         </li>
       </ul>
@@ -211,12 +194,6 @@ function scrollBy(direction: 1 | -1) {
   color: var(--color-ink);
 }
 
-.feature.is-white {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-ink);
-}
-
 .feature__label {
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
@@ -247,7 +224,6 @@ function scrollBy(direction: 1 | -1) {
   color: var(--color-ink);
 }
 
-.is-white .feature__ui,
 .is-light .feature__ui {
   border: 1px solid var(--color-border);
 }
@@ -284,8 +260,7 @@ function scrollBy(direction: 1 | -1) {
 }
 
 .ui-eligibility,
-.ui-fit,
-.ui-phases {
+.ui-fit {
   display: grid;
   gap: var(--space-3);
   margin: 0;
@@ -355,28 +330,6 @@ function scrollBy(direction: 1 | -1) {
   text-align: right;
   color: var(--color-primary-strong);
   font-variant-numeric: tabular-nums;
-}
-
-.ui-phases li {
-  display: grid;
-  gap: 2px;
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.ui-phases li:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-.ui-phases__stage {
-  font-size: var(--fs-sm);
-  font-weight: 800;
-}
-
-.ui-phases__cats {
-  font-size: var(--fs-xs);
-  color: var(--color-text-muted);
 }
 
 @media (max-width: 991.98px) {

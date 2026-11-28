@@ -104,7 +104,6 @@ const countNumber = (n: number) => n.toLocaleString('ko-KR')
   <div class="page">
     <PageHeader
       title="공고 관리"
-      description="수집한 모든 공고를 출처와 상태별로 관리합니다. 중복 공고를 합치고, 수정공고의 버전을 확인합니다."
     >
       <template #actions>
         <RouterLink :to="{ hash: '#bulk', query: route.query }" class="btn btn-secondary">

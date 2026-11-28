@@ -36,6 +36,12 @@ function countFor(key: Filter): number | null {
   return all.filter((r) => r.status === key).length
 }
 
+/** 진행 단계의 기록 수 (선정완료/미선정처럼 갈라지는 단계는 합). 기록이 없으면 '-' */
+function stageCount(statuses: ApplicationStatus[]): number | null {
+  const counts = statuses.map((s) => countFor(s))
+  return counts.some((c) => c === null) ? null : counts.reduce<number>((sum, c) => sum + (c ?? 0), 0)
+}
+
 const visible = computed(() =>
   filter.value === 'all' ? records.value : records.value.filter((r) => r.status === filter.value),
 )
@@ -85,7 +91,7 @@ const pipeline: { key: string; statuses: ApplicationStatus[] }[] = [
             </span>
             <span class="pipeline__count">
               <span class="visually-hidden">기록 수</span>
-              <DataValue :value="stage.statuses.length === 1 ? countFor(stage.statuses[0]!) : null" />
+              <DataValue :value="stageCount(stage.statuses)" />
             </span>
           </div>
           <IconArrowRight

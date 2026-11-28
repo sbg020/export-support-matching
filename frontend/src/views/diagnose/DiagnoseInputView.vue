@@ -223,7 +223,6 @@ function resetAll() {
   <div class="page">
     <PageHeader
       title="기업 프로필"
-      description="기업 정보를 입력하면 공고가 준비된 후 신청자격과 지원내용을 한눈에 확인할 수 있습니다."
     />
 
     <div class="grid-12">

@@ -53,10 +53,11 @@ describe('TEST 계정 나의 사업 관리 임시 기록', () => {
 
   it("준비 중 공고의 제출 서류에 '서류함에 있음'으로 연결된다", () => {
     const docs = createTestAccountDocuments()
-    expect(docs).toHaveLength(7)
+    expect(docs).toHaveLength(15)
     const p037 = byId.get('P037')!.requiredDocs!
     expect(vaultMatch(p037.find((d) => d.id === 'P037-D07')!, docs)?.title).toBe('사업자등록증명원')
     expect(vaultMatch(p037.find((d) => d.id === 'P037-D06')!, docs)?.status).toBe('held')
-    expect(vaultMatch(p037.find((d) => d.id === 'P037-D11')!, docs)).toBeNull()
+    expect(vaultMatch(p037.find((d) => d.id === 'P037-D11')!, docs)?.title).toBe('통장 사본(지원금 수령 계좌)')
+    expect(vaultMatch(p037.find((d) => d.id === 'P037-D14')!, docs)).toBeNull()
   })
 })

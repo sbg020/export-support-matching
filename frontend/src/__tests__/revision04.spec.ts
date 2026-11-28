@@ -234,7 +234,9 @@ describe('맞춤 추천 화면 (§4.4, 데이터 없음)', () => {
     expect(text).toContain('현재 등록된 지원사업 공고가 없습니다.')
     expect(text).toContain('기업정보 확인하기')
     expect(text).toContain('모든 판정에는 기준일과 판정 기준 버전을 함께 표시합니다.')
-    expect(text).toContain('입력한 기업정보를 기준으로 공고를 신청 가능 여부와 적합도 순으로 보여 드립니다.')
+    // 제목 아래 설명 문장과 기준 프로필 줄은 두지 않는다
+    expect(text).not.toContain('입력한 기업정보를 기준으로 공고를 신청 가능 여부와 적합도 순으로 보여 드립니다.')
+    expect(text).not.toContain('기준 프로필')
     wrapper.unmount()
   })
 })

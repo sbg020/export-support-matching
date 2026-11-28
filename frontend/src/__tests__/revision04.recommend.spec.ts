@@ -144,7 +144,7 @@ describe('맞춤 추천 상태 탭 (§4.4.2)', () => {
 })
 
 describe('맞춤 추천 카드 (§4.4.3)', () => {
-  it('오른쪽 위 적합도: 반올림한 n점과 시험용 기준, 없으면 -와 사유 2가지. 추천 이유 줄은 없다', async () => {
+  it('오른쪽 위 적합도: 반올림한 n점(시험용 기준 문구 없음), 없으면 -와 사유 2가지. 추천 이유 줄·사업 분류는 없다', async () => {
     setData([
       [draftProgram({ id: 'E1', title: '가능 A', supportCategories: ['C05', 'C06', 'C13'] }), evaluation('eligible', 82.4)],
       [draftProgram({ id: 'E2', title: '가능 B' }), evaluation('eligible', null)],
@@ -153,9 +153,11 @@ describe('맞춤 추천 카드 (§4.4.3)', () => {
     const { router, wrapper } = await mountAt('/programs/recommended')
     const cards = wrapper.findAll('.rec-card')
     expect(cards[0]!.get('.rec-card__fit-score').text()).toBe('82점')
-    expect(cards[0]!.get('.rec-card__fit-note').text()).toBe('시험용 기준')
-    expect(cards[0]!.get('.rec-card__fit .visually-hidden').text()).toBe('적합도 82점, 100점 만점, 시험용 기준')
-    expect(cards[0]!.text()).toContain('해외규격인증 · 홍보/광고 외 1개')
+    expect(cards[0]!.find('.rec-card__fit-note').exists()).toBe(false)
+    expect(cards[0]!.get('.rec-card__fit .visually-hidden').text()).toBe('적합도 82점, 100점 만점')
+    // 사업 분류(C01–C15)는 카드에 두지 않고 공고 상세 '공고 요약'에서 보여 준다
+    expect(cards[0]!.find('.category-chips').exists()).toBe(false)
+    expect(cards[0]!.text()).not.toContain('시험용 기준')
     expect(cards[1]!.get('.rec-card__fit-score').text()).toBe('-')
     expect(cards[1]!.get('.rec-card__fit-note').text()).toBe('반영할 수 있는 항목이 부족합니다')
     for (const card of cards) {

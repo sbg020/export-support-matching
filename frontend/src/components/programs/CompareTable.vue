@@ -351,7 +351,7 @@ function hostOf(url: string | null): string | null {
 
 .compare-card__title {
   margin: 2px 0 var(--space-3);
-  font-size: var(--fs-md);
+  font-size: var(--fs-lg);
 }
 
 .compare-card__group + .compare-card__group {

@@ -40,7 +40,6 @@ const tabs = computed<TabItem<ApplicationTab>[]>(() =>
   <div class="page">
     <PageHeader
       title="나의 사업 관리"
-      description="저장한 사업을 상태별로 관리합니다. 기록은 이 기기에만 저장됩니다."
     />
 
     <div class="stack">

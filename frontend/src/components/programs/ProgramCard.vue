@@ -23,7 +23,6 @@ import InfoList from '@/components/common/InfoList.vue'
 import InfoRow from '@/components/common/InfoRow.vue'
 import DataValue from '@/components/common/DataValue.vue'
 import EligibilityBadge from './EligibilityBadge.vue'
-import CategoryChips from './CategoryChips.vue'
 
 const props = defineProps<{
   program: Program
@@ -61,8 +60,6 @@ const periodText = computed(() => applyPeriodText(props.program) ?? props.progra
       <span class="program-card__reception"><DataValue :value="receptionStatusWithBasisText(program)" /></span>
     </header>
 
-    <CategoryChips :program="program" />
-
     <div class="program-card__judgement">
       <div>
         <p class="program-card__label">신청 자격</p>
@@ -72,7 +69,7 @@ const periodText = computed(() => applyPeriodText(props.program) ?? props.progra
         />
       </div>
       <div :class="{ 'is-muted': eligibility?.status === 'ineligible' }">
-        <p class="program-card__label">적합도 <span class="program-card__hint">시험용 v0</span></p>
+        <p class="program-card__label">적합도</p>
         <span class="program-card__fit">
           <DataValue :value="fit?.score ?? null" :format="(score: number) => `${score}점`" />
         </span>
@@ -132,7 +129,7 @@ const periodText = computed(() => applyPeriodText(props.program) ?? props.progra
 
 .program-card__title {
   margin: 4px 0 0;
-  font-size: var(--fs-lg);
+  font-size: 1.25rem; /* 20px */
 }
 
 .program-card__title a {
@@ -167,10 +164,6 @@ const periodText = computed(() => applyPeriodText(props.program) ?? props.progra
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
   color: var(--color-text-muted);
-}
-
-.program-card__hint {
-  font-weight: var(--fw-regular, 400);
 }
 
 .program-card__fit {

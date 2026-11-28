@@ -1,14 +1,13 @@
 <script setup lang="ts">
-/** 페이지 제목과 한 줄 설명, 그 아래 현재 섹션의 하위 메뉴(SectionNav) */
+/** 페이지 제목, 그 아래 현재 섹션의 하위 메뉴(SectionNav). 제목 아래 설명 문장은 두지 않는다 */
 import SectionNav from './SectionNav.vue'
 
 withDefaults(
   defineProps<{
     title: string
-    description?: string
     eyebrow?: string
   }>(),
-  { description: undefined, eyebrow: undefined },
+  { eyebrow: undefined },
 )
 </script>
 
@@ -18,7 +17,6 @@ withDefaults(
       <div class="page-header__titles">
         <p v-if="eyebrow" class="section-eyebrow">{{ eyebrow }}</p>
         <h1 class="page-header__title">{{ title }}</h1>
-        <p v-if="description" class="page-header__description">{{ description }}</p>
         <div v-if="$slots.meta" class="page-header__meta"><slot name="meta" /></div>
       </div>
       <div v-if="$slots.actions" class="page-header__actions">
@@ -52,13 +50,7 @@ withDefaults(
 
 .page-header__title {
   margin: 0;
-  font-size: var(--fs-2xl);
-}
-
-.page-header__description {
-  margin-top: 6px;
-  max-width: 760px;
-  color: var(--color-text);
+  font-size: 1.875rem; /* 30px */
 }
 
 .page-header__meta {
@@ -77,7 +69,7 @@ withDefaults(
 
 @media (max-width: 575.98px) {
   .page-header__title {
-    font-size: var(--fs-xl);
+    font-size: 1.5rem; /* 24px */
   }
   .page-header__actions {
     width: 100%;

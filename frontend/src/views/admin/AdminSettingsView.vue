@@ -90,7 +90,6 @@ function downloadStrategyTemplate() {
   <div class="page">
     <PageHeader
       title="기준·설정"
-      description="수출단계 판정, 공고 분류, 적합도 계산에 쓰는 기준을 확인합니다. 바꾼 기준은 저장한 뒤 다음 계산부터 적용됩니다."
     />
 
     <div class="stack">

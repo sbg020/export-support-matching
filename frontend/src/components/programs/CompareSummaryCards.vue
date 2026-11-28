@@ -138,7 +138,7 @@ const percent = (v: number) => `${Math.round(v * 100)}%`
 
 .summary-card__title {
   margin: 0;
-  font-size: var(--fs-base);
+  font-size: var(--fs-lg);
   line-height: 1.4;
   word-break: keep-all;
 }

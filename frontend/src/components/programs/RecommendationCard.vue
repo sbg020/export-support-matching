@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * 맞춤 추천 카드 (REVISION_04 §4.4.3, REVISION_05 §5.2). 실제 공고(Program)가 있을 때만 렌더링한다.
- * 모든 카드: 공고 제목 · 신청 마감 · 사업 분류(C01–C15 모두). 자동 추출 공고는 '자동 추출 · 검수 전' 배지.
+ * 모든 카드: 공고 제목 · 신청 마감. 사업 분류(C01–C15)는 카드에 두지 않고 공고 상세 '공고 요약'에서 보여 준다.
+ * 자동 추출 공고는 '자동 추출 · 검수 전' 배지.
  * 탭별: 신청 가능 = 적합도 점수(오른쪽 위)·'확인할 항목 N개' / 확인 필요 = '확인할 자격 N개'·대표 확인 조건 한 줄 /
  * 신청 불가 = 불가 사유 한 줄(첫 미충족 조건). 확인 필요·신청 불가 카드에는 적합도를 보여 주지 않는다.
  * 정보 4칸: 신청 마감 · 지원 내용 · 지원금 · 자부담. 근거가 없으면 숫자를 만들지 않고 '-'를 보여 준다.
@@ -30,7 +31,6 @@ import { statusLabel } from '@/constants/applicationStatus'
 import { CONDITION_TYPE_NAME } from '@/constants/conditionTypes'
 import DataValue from '@/components/common/DataValue.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
-import CategoryChips from './CategoryChips.vue'
 import FitBreakdownTable from './FitBreakdownTable.vue'
 
 const props = defineProps<{
@@ -79,7 +79,7 @@ const fitMissingReason = computed(() =>
   eligibility.value?.status === 'ineligible' ? INELIGIBLE_FIT_REASON : FIT_UNAVAILABLE_REASON,
 )
 const fitSpoken = computed(() =>
-  score.value !== null ? `적합도 ${score.value}점, 100점 만점, 시험용 기준` : `적합도 없음, ${fitMissingReason.value}`,
+  score.value !== null ? `적합도 ${score.value}점, 100점 만점` : `적합도 없음, ${fitMissingReason.value}`,
 )
 
 const deadline = computed(() => recommendationDeadlineText(props.program, props.asOf))
@@ -143,11 +143,9 @@ async function saveInterested() {
           <template v-if="score !== null">{{ score }}<small>점</small></template>
           <template v-else>-</template>
         </span>
-        <span class="rec-card__fit-note" aria-hidden="true">{{ score !== null ? '시험용 기준' : fitMissingReason }}</span>
+        <span v-if="score === null" class="rec-card__fit-note" aria-hidden="true">{{ fitMissingReason }}</span>
       </div>
     </div>
-
-    <CategoryChips :program="program" />
 
     <p v-if="tabLine" class="rec-card__tab-line" :class="`is-${tab?.tab}`">
       <span class="rec-card__tab-line-label">{{ tab?.tab === 'ineligible' ? '불가 사유' : '확인할 조건' }}</span>
@@ -271,7 +269,7 @@ async function saveInterested() {
 
 .rec-card__title {
   margin: 0;
-  font-size: var(--fs-lg);
+  font-size: 1.25rem; /* 20px */
 }
 
 .rec-card__title a {

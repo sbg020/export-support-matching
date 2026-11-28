@@ -66,7 +66,6 @@ const countFormat = (n: number) => `${n}건`
   <div class="page">
     <PageHeader
       title="기업마당 API 수집"
-      description="기업마당 공고를 정해진 주기에 자동으로 가져옵니다. 수출 분야 공고만 걸러 검수 대기로 보냅니다."
     >
       <template #actions>
         <StoreButton label="지금 수집" variant="primary" :reason="KEY_REASON" />

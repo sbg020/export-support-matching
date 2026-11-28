@@ -20,10 +20,23 @@ import { programTitleText } from '@/lib/programDisplay'
 import { SITE_TODAY } from '@/lib/siteClock'
 import { programRepository } from '@/repositories'
 import { useTrackingStore } from '@/stores/trackingStore'
+import { useToast } from '@/stores/toastStore'
 import type { Program } from '@/types/program'
 import type { DocumentStatus, DocumentType } from '@/types/tracking'
 
 const tracking = useTrackingStore()
+const toast = useToast()
+
+/** 파일 저장소가 없어 원본은 올리지 않는다. 누르면 그 이유를 알린다 */
+function onUploadClick() {
+  toast.show('파일 저장소가 연결되지 않아 서류 원본은 아직 올릴 수 없습니다. 서류 기록은 이 기기에 저장됩니다.', 'info')
+}
+
+/** 발급일이 없을 때: 작성 중이면 '작성 중', 미보유면 '발급 전' */
+function issuedText(document: { issuedOn: string | null; status: DocumentStatus }): string {
+  if (document.issuedOn) return formatDateCompact(document.issuedOn)
+  return document.status === 'drafting' ? '작성 중' : '발급 전'
+}
 const documents = tracking.documents
 
 const heldCount = computed(() => documents.value.filter((d) => d.status === 'held' || d.status === 'expiring').length)
@@ -59,15 +72,14 @@ function documentsOfType(type: DocumentType) {
   <div class="page">
     <PageHeader
       title="서류함"
-      description="지원사업 신청에 자주 쓰는 서류를 정리하고, 어떤 사업에 필요한지 연결해 봅니다."
     >
       <template #actions>
-        <ActionButton variant="primary" :icon="IconUpload" disabled describedby="upload-reason">서류 올리기</ActionButton>
+        <ActionButton variant="primary" :icon="IconUpload" describedby="upload-reason" @click="onUploadClick">서류 올리기</ActionButton>
       </template>
     </PageHeader>
 
     <div class="stack">
-      <!-- 서류 올리기 비활성 이유 (화면낭독기용) -->
+      <!-- 서류 올리기 안내 (화면낭독기용) -->
       <span id="upload-reason" class="visually-hidden">파일 저장소가 연결되지 않아 서류 원본을 올릴 수 없습니다.</span>
 
       <div class="tile-grid">
@@ -105,8 +117,8 @@ function documentsOfType(type: DocumentType) {
                   <span v-if="document.note" class="doc-table__note">{{ document.note }}</span>
                 </th>
                 <td><StatusBadge :label="DOCUMENT_STATUS_LABEL[document.status]" :tone="STATUS_TONE[document.status]" size="sm" /></td>
-                <td><DataValue :value="document.issuedOn" :format="formatDateCompact" /></td>
-                <td><DataValue :value="document.expiresAt" :format="formatDateCompact" missing-label="유효기간 없음" /></td>
+                <td>{{ issuedText(document) }}</td>
+                <td>{{ document.expiresAt ? formatDateCompact(document.expiresAt) : '만료 없음' }}</td>
                 <td>
                   <ul v-if="document.linkedProgramIds.length > 0" class="doc-table__links">
                     <li v-for="id in document.linkedProgramIds" :key="id">

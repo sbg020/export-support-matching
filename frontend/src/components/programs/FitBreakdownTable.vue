@@ -19,6 +19,8 @@ const props = defineProps<{
   basisDate: string | null
   /** 표 캡션·제목 구분용 */
   idPrefix: string
+  /** 표 아래 계산식·가정·버전 안내를 숨긴다 (공고 상세) */
+  hideMeta?: boolean
 }>()
 
 /** 적합도 v1(5요소, REVISION_05) 결과인지 */
@@ -77,7 +79,7 @@ const formatSigned = (value: number) => (value > 0 ? `+${value}` : `${value}`)
         </table>
       </div>
 
-      <template v-if="isV1">
+      <template v-if="isV1 && !hideMeta">
         <p class="fit-breakdown__meta">
           최종 점수 = Σ(비중 × 요소값) ÷ (계산된 요소의 비중 합) × 100, 반올림. 계산된 요소가 2개 미만이면 점수를 내지 않습니다.
           빠진 요소는 표에 '제외'와 사유를 적었습니다.
