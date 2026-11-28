@@ -109,6 +109,17 @@ describe('공통 표시 정리 (§3.1·§3.2, §14.2)', () => {
     wrapper.unmount()
   })
 
+  it('사이트 하단은 서비스 이름과 그 옆의 개발자 안내 링크뿐이고, 전체 공고의 기본 정렬은 추천순이다', async () => {
+    const wrapper = await mountApp('/programs')
+    const footer = wrapper.get('.site-footer')
+    expect(footer.get('.site-footer__name').text()).toBe('Export Compass')
+    expect(footer.get('.site-footer__link').attributes('href')).toBe('/developers')
+    expect(footer.text()).not.toContain('공고 원문을 대신하지 않습니다')
+    expect(footer.text()).not.toContain('이 브라우저에만 저장됩니다')
+    expect((wrapper.get('#browser-all-sort').element as HTMLSelectElement).value).toBe('recommended')
+    wrapper.unmount()
+  })
+
   it.each(ADMIN_PATHS)('%s 관리자 화면에 참고 화면의 예시 값이 없다', async (path) => {
     const wrapper = await mountApp(path)
     const text = wrapper.text()

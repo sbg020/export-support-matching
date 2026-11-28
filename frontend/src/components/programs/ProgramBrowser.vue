@@ -31,7 +31,7 @@ const selection = useCompareSelection()
 const evaluation = useProgramEvaluations()
 const idPrefix = 'browser-all'
 
-const filters = useProgramFilters('deadline')
+const filters = useProgramFilters('recommended')
 const { status, items, total, showLoading, reload, sourceConnected } = useProgramList(filters.query)
 const regionFilterActive = computed(() => filters.query.value.regions.length > 0)
 
