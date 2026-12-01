@@ -1,15 +1,47 @@
 {
- "eligibility_xlsx": {
-  "file": "EC_신청자격_정답세트_150건_최종.xlsx",
-  "sha256": "462eb9a44b08119d05b4cd16033b370ddbd7e8a73b7a57ee0c8bf22d478ebba0"
- },
- "classification_xlsx": {
-  "file": "EC_지원분류_정답세트_150건_최종.xlsx",
-  "sha256": "8b44854ff0b652ad5d240f026769618a3b144207f7a1a43180ec35a69ca95e2b"
- },
+ "sources": [
+  {
+   "eligibility_xlsx": {
+    "file": "EC_신청자격_정답세트_150건_최종.xlsx",
+    "sha256": "462eb9a44b08119d05b4cd16033b370ddbd7e8a73b7a57ee0c8bf22d478ebba0"
+   },
+   "classification_xlsx": {
+    "file": "EC_지원분류_정답세트_150건_최종.xlsx",
+    "sha256": "8b44854ff0b652ad5d240f026769618a3b144207f7a1a43180ec35a69ca95e2b"
+   },
+   "counts": {
+    "programs": 159,
+    "parents": 149,
+    "conditions": 1283,
+    "sentences": 22875,
+    "verdicts": 2544
+   }
+  },
+  {
+   "eligibility_xlsx": {
+    "file": "EC_신청자격_정답세트_추가150건.xlsx",
+    "sha256": "23d2415aa615b274438e42d23758c243724709fe9ef16faf9c724adbab54fb57"
+   },
+   "classification_xlsx": {
+    "file": "EC_지원분류_정답세트_추가150건.xlsx",
+    "sha256": "58994522d26d50136dcbd57f14524886160de34114e2fd48d0dcd2e741e94296"
+   },
+   "counts": {
+    "programs": 160,
+    "parents": 150,
+    "conditions": 519,
+    "sentences": 20322,
+    "verdicts": 2560
+   }
+  }
+ ],
  "counts": {
-  "conditions": 1283,
+  "programs": 319,
+  "parents": 299,
+  "conditions": 1802,
   "profiles": 16,
-  "sentences": 22875
- }
+  "sentences": 43197,
+  "verdicts": 5104
+ },
+ "final_verdict_rule": "검수 판정(review_verdict)이 있으면 그 값, 없으면 기대 판정(verdict)"
 }

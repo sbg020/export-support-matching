@@ -1,6 +1,6 @@
 """완성된 정답세트 엑셀 읽기 (REVISION_05 §2.2).
 
-- 신청자격 엑셀: 조건유형 · 공고별_자격요약 · 자격조건 · 문장라벨 · 기업프로필 시트
+- 신청자격 엑셀: 조건유형 · 공고별_자격요약 · 자격조건 · 문장라벨 · 기업프로필 · 판정정답 시트
 - 지원분류 엑셀: programs · rules · bonuses · documents · inventory_150 (tools/dataset/build_test_dataset.py 변환을 그대로 쓴다)
 엑셀 1행은 한글 머리글, 2행은 영문 머리글, 3행부터 값이다. 검수상태가 '삭제'인 행은 읽지 않는다.
 """
@@ -48,6 +48,19 @@ def split_list(value) -> list[str]:
     if not text or text in {"해당 없음", "-", "없음"}:
         return []
     return [part.strip() for part in text.replace(";", ",").split(",") if part.strip()]
+
+
+def normalize_split(value) -> str:
+    """split 표기를 dev/test로 맞춘다. 지원분류 inventory_150의 'test 후보' → test, 'dev-초안'·'dev-초안(파일럿)' → dev.
+    '제외-중복'·'제외(중복)'은 '제외(중복)'으로 맞춘다 (학습·평가에 쓰지 않는 공고)."""
+    text = clean(value) or ""
+    if "제외" in text:
+        return "제외(중복)"
+    if "test" in text:
+        return "test"
+    if text.startswith("dev"):
+        return "dev"
+    return text
 
 
 def to_number(value):
@@ -150,7 +163,29 @@ def read_eligibility_workbook(path: Path) -> dict:
         for s in sheet_records(wb, "문장라벨")
         if clean(s.get("sent_id"))
     ]
-    return {"types": types, "summaries": summaries, "conditions": conditions, "profiles": profiles, "sentences": sentences}
+    # 판정정답: 최종 판정 = 검수 판정(review_verdict)이 있으면 그 값, 없으면 기대 판정(verdict)
+    verdicts = []
+    if "판정정답" in wb.sheetnames:
+        for r in sheet_records(wb, "판정정답"):
+            if not clean(r.get("profile_id")) or not clean(r.get("program_id")):
+                continue
+            expected = clean(r.get("verdict")) or ""
+            review = clean(r.get("review_verdict")) or ""
+            verdicts.append({
+                "profile_id": clean(r["profile_id"]),
+                "profile_name": clean(r.get("profile_name")) or "",
+                "program_id": clean(r["program_id"]),
+                "parent_id": clean(r.get("parent_id")) or clean(r["program_id"]),
+                "split": clean(r.get("split")) or "",
+                "verdict": expected,
+                "review_verdict": review,
+                "final_verdict": review or expected,
+                "fail_conds": clean(r.get("fail_conds")) or "",
+                "unknown_conds": clean(r.get("unknown_conds")) or "",
+                "review_note": clean(r.get("review_note")) or "",
+            })
+    return {"types": types, "summaries": summaries, "conditions": conditions, "profiles": profiles, "sentences": sentences,
+            "verdicts": verdicts}
 
 
 def convert_classification_workbook(path: Path, source_urls: Path | None, as_of: str) -> dict:

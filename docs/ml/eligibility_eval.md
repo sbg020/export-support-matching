@@ -1,5 +1,7 @@
 # 자격 추출 분류기 평가 (eligibility_v1)
 
+> **2026-12-01:** 정답세트 300건(기존 150 + 추가 150) 재평가는 [goldset300_eval.md](goldset300_eval.md)를 본다. 이 문서는 기존 150건 기준 eligibility_v1 평가다.
+
 > `backend/ml/train_eligibility.py` 1회 실행 결과. 학습 split=dev, 평가 split=test(평가용), '제외(중복)' 미사용.
 > 설정: 글자 n-gram(2~4) TF-IDF(char_wb, min_df=2, sublinear_tf) + 로지스틱 회귀(class_weight=balanced, C=4). 하이퍼파라미터 탐색 없음.
 > 최종 저장 모델(`backend/ml/models/eligibility_v1/`)은 평가 뒤 dev+test로 다시 학습했다. 아래 수치는 dev만으로 학습한 모델의 것이다.
