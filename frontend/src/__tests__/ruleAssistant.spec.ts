@@ -47,13 +47,13 @@ describe('답변', () => {
   })
 
   it('서류: 이름이 맞는 공고의 제출 서류를 공고 그대로', () => {
-    const a = answerQuestion('수출 패키지 지원 제출 서류는 뭐야?', ctx)
+    const a = answerQuestion('화성시 수출 패키지 지원 제출 서류는 뭐야?', ctx)
     expect(a.related[0]!.programId).toBe('P037')
     expect(a.checks).toContain('사업자등록증명원 (필수)')
   })
 
   it('금액: 공고에 적힌 문구만 옮긴다', () => {
-    const a = answerQuestion('물류바우처 지원금 얼마야?', ctx)
+    const a = answerQuestion('일반 물류바우처 지원금 얼마야?', ctx)
     expect(a.related[0]!.programId).toBe('P001')
     expect(a.summary).toContain(byId.get('P001')!.amountNote!)
   })

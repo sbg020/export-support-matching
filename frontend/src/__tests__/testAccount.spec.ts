@@ -151,7 +151,7 @@ describe('계정별 저장 (테스트 계정만 전용 키)', () => {
     const accountKeys = Object.keys(localStorage).filter((k) => k.includes(':account:TEST'))
     // 테스트 계정 전용 키: 프로필 · 직접 확인 · 나의 사업 관리 · 서류함 · 임시 기록 넣음 표시
     expect(accountKeys.sort()).toEqual(
-      [TEST_PROFILE_KEY, TEST_SELF_CHECK_KEY, ...['esm.applicationRecords.v1', 'esm.documents.v1', 'esm.testSeed.v2'].map((k) => `${k}:account:TEST`)].sort(),
+      [TEST_PROFILE_KEY, TEST_SELF_CHECK_KEY, ...['esm.applicationRecords.v1', 'esm.documents.v1', 'esm.testSeed.v3'].map((k) => `${k}:account:TEST`)].sort(),
     )
 
     expect(resetTestAccountData()).toBe(true)

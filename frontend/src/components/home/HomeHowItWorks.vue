@@ -46,7 +46,7 @@ const steps: Step[] = [
     title: '지원 사업 신청',
     text: '확인할 공고와 준비 시간이 줄어든 만큼, 우리 기업에 맞는 사업 신청에 집중합니다.',
     metrics: [
-      { label: '확인할 공고', before: '326건', after: '107건', change: '67% 감소' },
+      { label: '확인할 공고', before: '339건', after: '77건', change: '77% 감소' },
       { label: '공고 탐색·자격 검토', before: '주 10시간', after: '1.5시간', change: '85% 단축' },
       { label: '신청 서류 준비', before: '5일', after: '2일', change: '60% 단축' },
     ],

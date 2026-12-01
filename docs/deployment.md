@@ -68,7 +68,7 @@ git push -u origin main
 
 **게시 공고 데이터를 바꿀 때** (로컬, `backend/`): `DJANGO_DB=sqlite`로 `import_eligibility_goldset` → `ingest_notice_folder` → (필요하면 `publish_auto_extracted`) → `export_public_snapshot`을 실행하면 `frontend/src/data/published/*.json`이 다시 만들어집니다. 커밋하고 다시 배포하면 사이트에 반영됩니다. 데이터 파이프라인 패키지는 `backend/requirements-data.txt`에 있습니다. `import_eligibility_goldset` 뒤에는 `apply_notice_source_links`도 다시 실행합니다(공고 제목·원문 링크 보정).
 
-> **주의 (2026-12-01):** `import_eligibility_goldset`은 이제 정답세트 300건(기존 150 + 추가 150, P151~P300)을 적재합니다. 추가 150건은 이미 폴더 자동 추출 공고(N번호, 게시 147건 · 본문 추출 실패 3건)로 들어와 있는 같은 공고문이라, 이 상태로 `export_public_snapshot`을 실행하면 사이트에 같은 공고가 두 번 나옵니다. 추가 150건을 사이트에 어떻게 반영할지(겹치는 N번호 공고를 내릴지 등) 정한 뒤에 스냅샷을 다시 만드세요.
+> **2026-12-01:** 정답세트는 300건(기존 150 + 추가 150, P151~P300)이다. 추가 150건은 같은 공고문의 폴더 자동 추출 공고(N번호 150건)를 대체하므로, `ingest_notice_folder` 뒤에 `supersede_folder_duplicates`(같은 공고문의 N번호 공고를 게시 중지)를 실행한 다음 `apply_notice_source_links` → `export_public_snapshot` 순서로 진행합니다. 이 순서를 빠뜨리면 같은 공고가 두 번 게시됩니다.
 
 CLI로 배포할 때는 프로젝트의 Root Directory가 `frontend`이므로 **저장소 루트**에서 실행합니다. 루트의 `.vercelignore`가 비밀값·로컬 파일(`.env.local`, 원본 개정 문서)과 `backend/`·`node_modules/`, 루트의 정답세트 xlsx·발표 PDF·`별첨자료2_구현결과/` 등을 업로드에서 뺍니다.
 

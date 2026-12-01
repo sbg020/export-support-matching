@@ -81,14 +81,14 @@ describe('이퓨쳐 재무 비율·수출단계·재무 원형', () => {
     expect(financeArchetype(p, 'growth').clusterName).toBe('성장 고성장·고수익 스타형')
   })
 
-  it('게시 공고 326건에 대해 판정·적합도를 계산한다 (재무 요소 포함)', async () => {
+  it('게시 공고 339건에 대해 판정·적합도를 계산한다 (재무 요소 포함)', async () => {
     const programs = (await loadPublishedSnapshot()).notices.map((raw) => normalizeProgram(raw))
     const set = evaluateAll(programs, p, { asOf: SITE_TODAY, selfChecks: { common: createEfutureCommonChecks(), programs: {} } })
     const counts = { eligible: 0, 'needs-check': 0, ineligible: 0 }
     for (const e of set.byId.values()) if (e.eligibility) counts[e.eligibility.status] += 1
     const withFinance = [...set.byId.values()].filter((e) => e.fitFactors.some((f) => f.key === 'finance' && f.value !== null))
-    // 2026-10-20 게시 공고 326건 기준 (2026-11-22 말레이시아/캄보디아 경제사절단 N202 추가 후): 신청 가능 32 · 확인 필요 107 · 신청 불가 187
-    expect(counts).toEqual({ eligible: 32, 'needs-check': 107, ineligible: 187 })
+    // 2026-10-20 게시 공고 339건 기준 (2026-12-01 정답세트 P151~P300이 같은 공고문의 N번호 147건을 대체한 뒤): 신청 가능 43 · 확인 필요 77 · 신청 불가 219
+    expect(counts).toEqual({ eligible: 43, 'needs-check': 77, ineligible: 219 })
     expect(withFinance.length).toBe(counts.eligible)
     console.info('[이퓨쳐] 탭별 공고 수', counts)
   })

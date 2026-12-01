@@ -59,11 +59,11 @@ export function seedOfUser(user: { role: string; profile?: string } | null): Acc
   return (user.profile ? DEMO_SEEDS[user.profile] : undefined) ?? TEST_SEED
 }
 
-/** 테스트 계정 임시 기록(나의 사업 관리·서류함)을 넣었는지 표시하는 키. v1 기록은 빈칸이 많아 v2에서 한 번 바꾼다 */
-export const TEST_SEED_FLAG_KEY = 'esm.testSeed.v2'
+/** 테스트 계정 임시 기록(나의 사업 관리·서류함)을 넣었는지 표시하는 키. v1 기록은 빈칸이 많아 v2에서, v2의 N055는 정답세트 P214로 대체되어(2026-12-01) v3에서 한 번 바꾼다 */
+export const TEST_SEED_FLAG_KEY = 'esm.testSeed.v3'
 
 /**
- * 테스트 계정으로 처음 로그인할 때(또는 v2 표시가 없을 때) 한 번만 임시 기록을 넣는다.
+ * 테스트 계정으로 처음 로그인할 때(또는 v3 표시가 없을 때) 한 번만 임시 기록을 넣는다.
  * 표시 키가 있으면(이미 넣었으면) 아무것도 하지 않는다. 그 뒤 사용자가 지우거나 바꾼 기록을 다시 살려내지 않는다.
  */
 function seedTestAccountRecordsOnce(scope: StorageScope, seed: AccountSeed): void {

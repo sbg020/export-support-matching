@@ -32,7 +32,7 @@ const notices = allNotices.filter((n) => n.publishSource === 'answer-set')
 describe('엄격 판정 회귀 (reference_eval.py와 비교)', () => {
   it('가상 기업 16곳 × 게시된 정답세트 세부사업 전체가 불일치 0건이다', () => {
     expect(profiles).toHaveLength(16)
-    expect(notices).toHaveLength(159)
+    expect(notices).toHaveLength(319)
     const refMap = new Map(reference.map((r) => [`${r.profile_id}|${r.program_id}`, r]))
     const mismatches: string[] = []
     for (const p of profiles) {

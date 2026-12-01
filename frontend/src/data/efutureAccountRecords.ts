@@ -2,7 +2,7 @@
  * 시연용 기업 계정 '이퓨쳐'(USER) 임시 기록: 나의 사업 관리 10건 · 서류함 14건(서류 유형 14개를 모두 채움).
  *
  * - 공고는 사이트에 게시된 실제 공고(src/data/published/notices.json)에서 이퓨쳐 판정 결과로 골랐다.
- *   관심 3(신청 가능 N055·P058, 확인 필요·마감 임박 P005) · 준비 중 2(P063 신청 가능, N202 확인 필요 — 이퓨쳐가 실제 참여했던 사절단)
+ *   관심 3(P058 신청 가능, 확인 필요 P214 중남미 스마트팜 로드쇼 — 2026-12-01 같은 공고문의 N055를 대체 · P005 마감 임박) · 준비 중 2(P063 신청 가능, N202 확인 필요 — 이퓨쳐가 실제 참여했던 사절단)
  *   · 신청완료 1(P097) · 심사중 1(P093) · 선정완료 1(P083) · 수행중 1(N003) · 완료 1(N013).
  * - 기록 날짜는 각 공고의 접수 시작 이후, 데이터 기준일(2026-10-20) 이전이다.
  * - 서류함은 파일 없이 문서 기록(메타데이터)만 둔다. 사업계획서의 uploadedAt은 마지막 수정 시각이다.
@@ -26,10 +26,10 @@ export function createEfutureRecords(): ApplicationRecord[] {
   return [
     // 관심 3건
     record({
-      programId: 'N055',
+      programId: 'P214',
       status: 'interested',
       history: history(['interested', at('2026-10-15', '10:20')]),
-      memo: '중남미 에듀테크 수요 확인 후 참가 여부 결정',
+      memo: '스마트팜 분야 기업 요건 확인, 농업 교육 콘텐츠로 참가 가능한지 KOTRA 문의',
     }),
     record({
       programId: 'P058',
@@ -215,7 +215,7 @@ export function createEfutureDocuments(): DocumentRecord[] {
       status: 'held',
       issuedOn: '2021-03-15',
       expiresAt: '2031-03-14',
-      linkedProgramIds: ['N055', 'P058'],
+      linkedProgramIds: ['P214', 'P058'],
       note: '해외 상표 출원 전 국내 등록 증빙',
     }),
     doc({
@@ -265,7 +265,7 @@ export function createEfutureDocuments(): DocumentRecord[] {
       status: 'held',
       issuedOn: '2026-09-30',
       expiresAt: '2027-09-29',
-      linkedProgramIds: ['N202', 'N055'],
+      linkedProgramIds: ['N202', 'P214'],
       note: '경제사절단 상담회·바이어 미팅용',
     }),
     doc({

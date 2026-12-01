@@ -70,7 +70,7 @@ describe.each(accounts)('%s 계정 시연 기록', (_name, records, documents) =
 })
 
 describe('관심 탭 요약 숫자', () => {
-  it('이퓨쳐 관심 3건: 접수 중 2 · 마감 임박 1 · 신청 가능 2', () => {
+  it('이퓨쳐 관심 3건: 접수 중 3 · 마감 임박 2 · 신청 가능 1', () => {
     const set = evaluateAll(programs, createEfutureProfile(), {
       asOf,
       selfChecks: { common: createEfutureCommonChecks(), programs: {} },
@@ -79,9 +79,9 @@ describe('관심 탭 요약 숫자', () => {
       .filter((r) => r.status === 'interested')
       .map((r) => byId.get(r.programId)!)
     expect(savedProgramStats(saved, asOf, (id) => set.byId.get(id)?.tab?.tab === 'eligible')).toEqual({
-      open: 2,
-      deadlineSoon: 1,
-      eligible: 2,
+      open: 3,
+      deadlineSoon: 2,
+      eligible: 1,
     })
   })
 

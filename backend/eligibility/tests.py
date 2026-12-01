@@ -101,7 +101,8 @@ class NoticeSourceLinksTableTest(SimpleTestCase):
 
         rows = load_table()
         ids = [r["program_id"] for r in rows]
-        self.assertEqual(len(rows), 324)
+        # 엑셀 2개 324행 + 정답세트 P151~P300으로 옮긴 157행 (2026-12-01)
+        self.assertEqual(len(rows), 481)
         self.assertEqual(len(set(ids)), len(ids))
         self.assertTrue(all(r["source_url"].startswith("https://") for r in rows))
         # 원문 대조 제목을 유지한 1건 (엑셀 제안은 suggested_title에 보존)
