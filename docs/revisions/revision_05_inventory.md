@@ -376,3 +376,8 @@
 
   - 추가 150건 test만의 오충족률은 9.0% → 13.9%로 올랐다.
   - 후보 모델은 `ml/models/eligibility_v2_candidate/`에 저장만 했다.
+- **정답 수정 R1 (2026-12-02 사용자 결정):**
+  - 경북 소재 조건 7개 공고에서 경북 밖 기업 84행(기존 dev 73 · test 11)의 판정을 '신청 가능' → '확인 필요'로 되돌렸다.
+  - 수정표는 `data/eligibility_goldset/verdict_corrections.csv`다. `manage.py apply_verdict_corrections`로 `verdicts.csv`에 적용했고, 고치기 전 값은 `final_verdict_before_fix` 열에 남겼다.
+  - `import_eligibility_goldset`도 다시 내보낼 때 같은 수정을 적용한다. 엑셀 원본·DB·사이트 데이터는 바꾸지 않았다.
+  - 같은 모델로 다시 채점한 300건 test 판정 일치율은 수정 후에도 56.6%로 같았다. 고친 test 11행을 두 모델 모두 '신청 불가'로 판정했기 때문이다.

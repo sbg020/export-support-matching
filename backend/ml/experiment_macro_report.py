@@ -30,6 +30,10 @@ def vm(v: dict) -> str:
     return f"{pct(v['agreement'])} · {pct(v['false_eligible_rate'])} ({v['false_eligible']}/{v['gold_ineligible']})"
 
 
+def vmx(x: dict, basis: str) -> str:
+    return vm(x[basis]) if basis in x else "-"
+
+
 def per_label_table(rows: list[dict], names: dict | None = None, predicted: bool = False) -> list[str]:
     head = "| 분류 | 정밀도 | 재현율 | F1 | support |" + (" 예측 수 |" if predicted else "")
     out = [head, "|---|---|---|---|---|" + ("---|" if predicted else "")]
@@ -54,8 +58,11 @@ def render(payload: dict, audit: dict) -> str:
     w("- 설정·임계값·규칙은 모두 300건 dev 교차검증으로만 골랐다. fold는 '공고 그룹' 단위 5겹이다(지원분류 inventory_150의 group:"
       f" 같은 서식·시리즈·재공고는 한 fold). dev 공고 그룹은 {payload['dev_counts']['groups']}개다.")
     w("- test는 마지막에 한 번만 평가했고, test 결과를 본 뒤 설정을 바꾸지 않았다.")
-    w("- 정답 파일의 기존 값은 그대로 두었다. 자동 보정 판정은 새 파일 `backend/data/eligibility_goldset/verdicts_autofix.csv`에"
+    w("- 정답 파일(엑셀)의 기존 값은 그대로 두었다. 자동 보정 판정은 새 파일 `backend/data/eligibility_goldset/verdicts_autofix.csv`에"
       " 열을 더해 남겼다.")
+    w("- 사용자가 승인한 정답 수정 R1(2026-12-02)은 `verdict_corrections.csv`에 따로 적었다(경북 밖 기업 84행 '신청 가능' → '확인 필요').")
+    w("  - `verdicts.csv`에 적용했고, 고치기 전 판정은 `final_verdict_before_fix` 열에 남겼다.")
+    w("  - 판정 점수는 수정 전(원래 정답)과 수정 후 두 기준으로 적고, 자동 보정 정답(AF1)도 참고로 적었다.")
     w("- 사이트 데이터와 사이트 모델(eligibility_v1)은 바꾸지 않았다.")
     w("")
     if payload.get("test"):
@@ -67,8 +74,11 @@ def render(payload: dict, audit: dict) -> str:
         w(f"- 문장 라벨 Macro F1: {f3(B['sentence']['macro_f1'])} → {f3(T['sentence']['macro_f1'])}")
         w(f"- 판정 일치율: {pct(S['baseline']['a']['original']['agreement'])} → {pct(S['final']['a']['original']['agreement'])}")
         w(f"  - 오충족률: {pct(S['baseline']['a']['original']['false_eligible_rate'])} → {pct(S['final']['a']['original']['false_eligible_rate'])}")
+        if "fixed" in S["final"]["a"]:
+            w(f"- 수정 후 정답 기준 판정 일치율: {pct(S['baseline']['a']['fixed']['agreement'])} → {pct(S['final']['a']['fixed']['agreement'])}")
+            w(f"  - 오충족률: {pct(S['baseline']['a']['fixed']['false_eligible_rate'])} → {pct(S['final']['a']['fixed']['false_eligible_rate'])}")
         w("- 일치율이 가장 크게 오른 원인은 A4 값사전 정규화(V2)다.")
-        w("- 정답에서는 경북 소재 7개 공고에 검수 판정이 메모와 어긋난 행이 있다. 정답 수정 여부의 결정이 필요하다(7-1).")
+        w("- 정답에서는 경북 소재 7개 공고에 검수 판정이 메모와 어긋난 84행이 있어서, 사용자 결정에 따라 '확인 필요'로 고쳤다(7-1).")
         w("")
 
     # ---------------- A1
@@ -155,10 +165,18 @@ def render(payload: dict, audit: dict) -> str:
     w(f"- 자동 보정 판정(AF1)과 원래 정답이 다른 행: {af['n_diff']}행"
       f" (기존 dev {af['by_batch_split']['기존·dev']} · 기존 test {af['by_batch_split']['기존·test']} · 추가 {af['by_batch_split']['추가·dev'] + af['by_batch_split']['추가·test']}).")
     w("  - " + ", ".join(f"{k} {v}" for k, v in af["transition"].items()))
-    w("- 정답은 고치지 않았다. 아래 두 가지 중 무엇을 정답으로 할지 결정해 주시면 반영하겠다.")
-    w("  - (1) 경북 밖 기업 행을 '확인 필요'로 되돌림 (= AF1)")
-    w("  - (2) 경북 밖 기업 행을 '신청 불가'로 고침 (지역 불일치 = 조건 불충족으로 보는 해석)")
-    w("- 고칠 때는 고치기 전 판정을 별도 열로 남긴다. 아래 판정 점수는 원래 정답과 자동 보정 정답(AF1) 두 기준으로 모두 적었다.")
+    cr = audit.get("corrections_r1")
+    if cr:
+        cb = cr["by_batch_split"]
+        w(f"- **정답 수정 R1 (2026-12-02 사용자 결정): 경북 밖 기업 {cr['n']}행을 '신청 가능' → '확인 필요'로 되돌렸다.**")
+        w(f"  - 기존 dev {cb['기존·dev']} · 기존 test {cb['기존·test']} · 추가 {cb['추가·dev'] + cb['추가·test']}")
+        w("  - 규칙: 지역 주제 확인 조건 때문에 기대 판정이 '확인 필요'였는데 검수에서 '신청 가능'으로 바뀐 행 중, 기업 본사·사업장이 그 지역과 맞지 않는 행.")
+        w("  - 같은 규칙을 기존·추가, dev·test 모두에 적용했다. 추가 150건에는 해당 행이 없다.")
+        w("  - 수정표는 `backend/data/eligibility_goldset/verdict_corrections.csv`다.")
+        w("  - `manage.py apply_verdict_corrections`로 `verdicts.csv`에 적용했고, `import_eligibility_goldset`도 다시 내보낼 때 같은 수정을 적용한다.")
+        w("  - 고치기 전 값은 `final_verdict_before_fix`, 규칙 ID는 `fix_rule` 열에 있다. 엑셀 원본은 바꾸지 않았다.")
+        w("  - 이 점검(위 표)은 수정 전 판정으로 계산한 것이다.")
+        w("  - 검수자가 바꾼 나머지 20행은 그대로 두었다. 경북 기업 3행, 수출 증빙·제품 판단, T01 개별 결정이 여기에 들어간다.")
     w("")
 
     # ---------------- test stages A2/A3
@@ -168,14 +186,18 @@ def render(payload: dict, audit: dict) -> str:
         w("")
         w("각 칸은 판정 일치율 · 오충족률(정답 불가 중 가능으로 판정한 쌍)이다. (b)(c)는 정답 조건의 근거 문장·필수/제외·세부사업을 그대로 쓴다.")
         w("")
-        w("| 조건 | 기존 설정 모델 (원래 정답) | 기존 설정 모델 (자동 보정 정답) | 최종 설정 모델 (원래 정답) | 최종 설정 모델 (자동 보정 정답) |")
-        w("|---|---|---|---|---|")
+        w("| 조건 | 기존 설정 (수정 전) | 기존 설정 (수정 후) | 기존 설정 (자동 보정) | 최종 설정 (수정 전) | 최종 설정 (수정 후) | 최종 설정 (자동 보정) |")
+        w("|---|---|---|---|---|---|---|")
         labels = {"a": "(a) 모델 전체", "b": "(b) 정답 문장 + 모델 유형·값", "c": "(c) 정답 문장·유형 + 모델 값", "ceiling": "(참고) 정답 판정식 그대로"}
         for s in ("a", "b", "c", "ceiling"):
             b, f = stages["baseline"][s], stages["final"][s]
-            w(f"| {labels[s]} | {vm(b['original'])} | {vm(b['autofix'])} | {vm(f['original'])} | {vm(f['autofix'])} |")
+            w(f"| {labels[s]} | {vm(b['original'])} | {vmx(b, 'fixed')} | {vm(b['autofix'])} | {vm(f['original'])} | {vmx(f, 'fixed')} | {vm(f['autofix'])} |")
         w("")
         b = stages["baseline"]
+        if "fixed" in b["a"]:
+            w("- 정답 수정 R1로 test에서 바뀐 행은 11행(P058)이다.")
+            w("  - (a)(b)에서는 두 모델 모두 이 행들을 '신청 불가'로 판정해서, 수정 전후 일치율이 같다.")
+            w("  - 정답 조건을 쓰는 (c)와 정답 판정식에서는 일치율이 1.0%p 오른다. 수정 후 정답이 정답 조건과 더 잘 맞는다는 뜻이다.")
         w("- 원인 나누기 (기존 설정 모델, 원래 정답 기준):")
         w(f"  - 문장 찾기를 정답으로 바꾸면 (a) → (b)에서 {dpt(b['b']['original']['agreement'], b['a']['original']['agreement'])}.")
         w(f"  - 유형까지 정답으로 바꾸면 (b) → (c)에서 {dpt(b['c']['original']['agreement'], b['b']['original']['agreement'])}.")
@@ -212,7 +234,7 @@ def render(payload: dict, audit: dict) -> str:
     w(f"dev 문장 {payload['dev_counts']['sentences']:,} · 조건 {payload['dev_counts']['conditions']:,} · 원공고 {payload['dev_counts']['documents']}.")
     w("기준은 S0·T0·V0이고, 분야 기준은 '공고 전체·balanced·C=16·공통 임계값·규칙 없음'이다(이전 보고서 (c)와 같은 설정, 단 fold는 공고 그룹 단위).")
     w("")
-    w("**A4 값사전 정규화 — 끝단 판정 (dev 교차검증, 원래 정답 / 자동 보정 정답)**")
+    w("**A4 값사전 정규화 — 끝단 판정 (dev 교차검증, 원래 정답 / 자동 보정 정답)** — 설정은 정답 수정 R1 전에 수정 전 정답으로 골랐다")
     w("")
     w("| 값 변환 | 문장·유형 기준(S0·T0) 일치율 · 오충족률 | 자동 보정 정답 | 고른 문장·유형(" + f"{chosen['sentence']}·{chosen['type']}) 일치율 · 오충족률 |")
     w("|---|---|---|---|")
@@ -325,14 +347,16 @@ def render(payload: dict, audit: dict) -> str:
     for name, b, t, prev in rows:
         w(f"| {name} | {f3(b)} | {f3(t)} | {d3(t, b)} | {f3(prev)} |")
     sb, sf = stages["baseline"]["a"], stages["final"]["a"]
-    for basis, label in (("original", "원래 정답"), ("autofix", "자동 보정 정답")):
+    for basis, label in (("original", "수정 전 정답"), ("fixed", "수정 후 정답"), ("autofix", "자동 보정 정답")):
+        if basis not in sb:
+            continue
         w(f"| 판정 일치율 ({label}) | {pct(sb[basis]['agreement'])} | {pct(sf[basis]['agreement'])} | {dpt(sf[basis]['agreement'], sb[basis]['agreement'])} |"
           f" {pct(PREV_C['agreement']) if basis == 'original' else '-'} |")
         w(f"| 오충족률 ({label}) | {pct(sb[basis]['false_eligible_rate'])} ({sb[basis]['false_eligible']}/{sb[basis]['gold_ineligible']}) |"
           f" {pct(sf[basis]['false_eligible_rate'])} ({sf[basis]['false_eligible']}/{sf[basis]['gold_ineligible']}) |"
           f" {dpt(sf[basis]['false_eligible_rate'], sb[basis]['false_eligible_rate'])} | {pct(PREV_C['false_eligible_rate']) if basis == 'original' else '-'} |")
     w("")
-    w("A2 (a)(b)(c)와의 차이 (원래 정답 기준, 일치율 / 오충족률):")
+    w("A2 (a)(b)(c)와의 차이 (수정 전 정답 기준, 일치율 / 오충족률. 수정 후 기준은 7-2 표):")
     w("")
     for s, label in (("a", "(a) 모델 전체"), ("b", "(b) 정답 문장"), ("c", "(c) 정답 문장·유형")):
         x, y = stages["baseline"][s]["original"], stages["final"][s]["original"]

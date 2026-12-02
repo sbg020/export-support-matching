@@ -16,6 +16,8 @@
    정답 파일의 기존 값은 바꾸지 않는다. 결과는 새 파일 data/eligibility_goldset/verdicts_autofix.csv
    (원래 열 + recomputed_verdict / autofix_verdict / autofix_changed / autofix_conds)에 쓴다.
 4) 요약은 docs/ml/goldset_audit.json 에 쓴다 (보고서는 ml/experiment_macro.py가 함께 쓴다).
+5) 사용자 승인 수정 R1(2026-12-02, '확인 필요'로 되돌림)의 수정표 data/eligibility_goldset/verdict_corrections.csv를 만든다.
+   적용은 manage.py apply_verdict_corrections (또는 import_eligibility_goldset)가 한다. 점검 자체는 항상 수정 전 판정으로 한다.
 """
 from __future__ import annotations
 
@@ -38,6 +40,7 @@ GOLD = BACKEND / "data" / "eligibility_goldset"
 ROOT = BACKEND.parent
 WORKBOOKS = [ROOT / "EC_신청자격_정답세트_150건_최종.xlsx", ROOT / "EC_신청자격_정답세트_추가150건.xlsx"]
 OUT_CSV = GOLD / "verdicts_autofix.csv"
+CORRECTIONS_CSV = GOLD / "verdict_corrections.csv"
 OUT_JSON = ROOT / "docs" / "ml" / "goldset_audit.json"
 REGION_WORDS = re.compile(r"소재|지역|관내|도내|생산|제조|표기|소속")
 REGION_NOT = re.compile(r"이외|외\s*지역|타\s*지역")
@@ -109,6 +112,10 @@ def main() -> None:
     reference = load_reference()
     conditions = list(csv.DictReader((GOLD / "conditions.csv").open(encoding="utf-8-sig")))
     verdicts = list(csv.DictReader((GOLD / "verdicts.csv").open(encoding="utf-8-sig")))
+    out_keys = list(verdicts[0].keys())
+    for v in verdicts:  # 점검은 사용자 승인 수정 전 판정으로 한다 (수정 후 값은 CSV에 그대로 다시 쓴다)
+        v["final_verdict_fixed"] = v["final_verdict"]
+        v["final_verdict"] = v.get("final_verdict_before_fix") or v["final_verdict"]
     profiles = {p["profile_id"]: p for p in json.load((GOLD / "profiles.json").open(encoding="utf-8"))}
     status = review_status()
     by_id = {c["cond_id"]: c for c in conditions}
@@ -178,12 +185,26 @@ def main() -> None:
                 for b in ("기존", "추가") for s in ("dev", "test")}
 
     with OUT_CSV.open("w", encoding="utf-8-sig", newline="") as f:
-        keys = list(verdicts[0].keys()) + ["batch", "recomputed_verdict", "recomputed_fail", "recomputed_unknown",
+        keys = out_keys + ["batch", "recomputed_verdict", "recomputed_fail", "recomputed_unknown",
                                           "reviewed_only_verdict", "autofix_verdict", "autofix_changed", "autofix_conds"]
         w = csv.DictWriter(f, fieldnames=keys, lineterminator="\n")
         w.writeheader()
         for r in rows_out:
-            w.writerow({k: r.get(k, "") for k in keys})
+            w.writerow({k: r.get(k, "") for k in keys} | {"final_verdict": r["final_verdict_fixed"]})
+
+    # ---- 사용자 승인 수정 R1 (2026-12-02): 지역 주제 확인 조건 때문에 '확인 필요'였는데 검수에서 '신청 가능'으로 바뀐 행 중
+    #      기업 본사·사업장이 그 지역과 맞지 않는 행 → '확인 필요'로 되돌린다. 기존·추가, dev·test에 같은 규칙.
+    corrections = [r for r in changed if r["final_verdict"] == "신청 가능" and r["verdict"] == "확인 필요"
+                   and "지역" in cause_themes(r) and region_match(r) == "불일치"]
+    with CORRECTIONS_CSV.open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["profile_id", "program_id", "parent_id", "split", "before", "after", "rule", "reason", "decided"])
+        for r in corrections:
+            regions = sorted({x for c in cond_ids(r["recomputed_unknown"]) if themes.get(c) == "지역"
+                              for x in regions_in(json.loads(by_id[c]["expr"])["check"])})
+            w.writerow([r["profile_id"], r["program_id"], r["parent_id"], r["split"], "신청 가능", "확인 필요", "R1-지역불일치",
+                        f"지역 조건({', '.join(regions)})과 기업 소재지({profiles[r['profile_id']]['hq']}) 불일치 — 검수 메모 '입력한 지역과 일치하면 신청 가능'에 맞춤",
+                        "2026-12-02 사용자 결정"])
 
     def listing(rows):
         out = []
@@ -198,6 +219,8 @@ def main() -> None:
     theme_conditions = Counter((batch_of(c["parent_id"]), themes[c["cond_id"]]) for c in conditions if themes[c["cond_id"]])
     summary = {
         "rows": len(rows_out),
+        "corrections_r1": {"n": len(corrections), "by_batch_split": by_batch_split(corrections),
+                           "by_program": Counter(r["program_id"] for r in corrections)},
         "condition_status": {f"{b}·{s}": n for (b, s), n in sorted(status_counts.items())},
         "recompute_vs_final": {"n": len(recompute_diff), "by_batch_split": by_batch_split(recompute_diff),
                                "transition": Counter(f"{r['recomputed_verdict']} → {r['final_verdict']}" for r in recompute_diff),

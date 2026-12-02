@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import sys
@@ -16,6 +17,7 @@ from openpyxl import load_workbook
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATASET_TOOL_DIR = REPO_ROOT / "tools" / "dataset"
+VERDICT_CORRECTIONS = REPO_ROOT / "backend" / "data" / "eligibility_goldset" / "verdict_corrections.csv"
 
 
 def clean(value):
@@ -186,6 +188,33 @@ def read_eligibility_workbook(path: Path) -> dict:
             })
     return {"types": types, "summaries": summaries, "conditions": conditions, "profiles": profiles, "sentences": sentences,
             "verdicts": verdicts}
+
+
+def apply_verdict_corrections(rows: list[dict], path: Path = VERDICT_CORRECTIONS) -> int:
+    """사용자가 승인한 판정 정답 수정(verdict_corrections.csv)을 적용한다 (2026-12-02).
+
+    엑셀 값은 그대로 두고, 고치기 전 최종 판정은 final_verdict_before_fix 열에 남긴다. fix_rule에 규칙 ID를 적는다.
+    이미 적용한 행(final_verdict_before_fix가 있는 행)에 다시 실행해도 같다. 고치기 전 값이 수정표와 다르면 멈춘다.
+    """
+    corrections = {}
+    if path.exists():
+        for r in csv.DictReader(path.open(encoding="utf-8-sig")):
+            corrections[(r["profile_id"], r["program_id"])] = r
+    applied = 0
+    for row in rows:
+        before = row.get("final_verdict_before_fix") or row["final_verdict"]
+        row["final_verdict_before_fix"] = before
+        fix = corrections.get((row["profile_id"], row["program_id"]))
+        if fix:
+            if fix["before"] != before:
+                raise ValueError(f"판정 수정표와 고치기 전 값이 다르다: {row['profile_id']} {row['program_id']} {before} ≠ {fix['before']}")
+            row["final_verdict"] = fix["after"]
+            row["fix_rule"] = fix["rule"]
+            applied += 1
+        else:
+            row["final_verdict"] = before
+            row["fix_rule"] = ""
+    return applied
 
 
 def convert_classification_workbook(path: Path, source_urls: Path | None, as_of: str) -> dict:

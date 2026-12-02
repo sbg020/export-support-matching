@@ -9,7 +9,8 @@
   (지원분류 inventory_150의 'test 후보' → test, 'dev-초안'·'dev-초안(파일럿)' → dev).
 - 이미 있는 공고를 다시 적재해도 검수·게시 시각은 처음 값을 유지한다.
 - 같은 내용을 backend/data/eligibility_goldset/ 에 CSV·JSON으로 다시 내보낸다 (학습·테스트 재현용). 쌍의 순서대로 이어 쓰므로
-  기존 150건 행은 앞부분에 그대로 남는다. 판정정답은 verdicts.csv (최종 판정 = 검수 판정, 없으면 기대 판정).
+  기존 150건 행은 앞부분에 그대로 남는다. 판정정답은 verdicts.csv (최종 판정 = 검수 판정, 없으면 기대 판정.
+  verdict_corrections.csv에 있는 사용자 승인 수정을 적용하고, 고치기 전 값은 final_verdict_before_fix 열에 남긴다).
 - 다시 적재하면 공고 제목·원문 링크가 엑셀 값으로 돌아가므로 apply_notice_source_links를 이어서 실행한다.
 """
 from __future__ import annotations
@@ -26,6 +27,7 @@ from django.utils import timezone
 from eligibility.engine import default_importance
 from eligibility.goldset import (
     REPO_ROOT,
+    apply_verdict_corrections,
     clean,
     convert_classification_workbook,
     normalize_split,
@@ -45,7 +47,7 @@ CONDITION_COLUMNS = [
 ]
 VERDICT_COLUMNS = [
     "profile_id", "profile_name", "program_id", "parent_id", "split", "verdict", "review_verdict", "final_verdict",
-    "fail_conds", "unknown_conds", "review_note",
+    "fail_conds", "unknown_conds", "review_note", "final_verdict_before_fix", "fix_rule",
 ]
 DEFAULT_PAIRS = [
     ("EC_신청자격_정답세트_150건*.xlsx", "EC_지원분류_정답세트_150건*.xlsx"),
@@ -240,8 +242,9 @@ class Command(BaseCommand):
         with (OUT_DIR / "verdicts.csv").open("w", encoding="utf-8-sig", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=VERDICT_COLUMNS, extrasaction="ignore")
             writer.writeheader()
-            for part in parts:
-                writer.writerows(part["elig"]["verdicts"])
+            verdict_rows = [dict(v) for part in parts for v in part["elig"]["verdicts"]]
+            apply_verdict_corrections(verdict_rows)
+            writer.writerows(verdict_rows)
         sources = []
         for part in parts:
             programs = part["programs"]
@@ -266,6 +269,6 @@ class Command(BaseCommand):
                 "sentences": sum(s["counts"]["sentences"] for s in sources),
                 "verdicts": sum(s["counts"]["verdicts"] for s in sources),
             },
-            "final_verdict_rule": "검수 판정(review_verdict)이 있으면 그 값, 없으면 기대 판정(verdict)",
+            "final_verdict_rule": "검수 판정(review_verdict)이 있으면 그 값, 없으면 기대 판정(verdict). 그 뒤 verdict_corrections.csv(사용자 승인 수정)를 적용하고 고치기 전 값은 final_verdict_before_fix",
         }
         (OUT_DIR / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -113,12 +113,14 @@ def load_gold_conditions() -> list[dict]:
     return list(csv.DictReader((GOLD / "conditions.csv").open(encoding="utf-8-sig")))
 
 
-def load_verdicts() -> tuple[dict, dict]:
-    original = {(r["profile_id"], r["program_id"]): r["final_verdict"]
-                for r in csv.DictReader((GOLD / "verdicts.csv").open(encoding="utf-8-sig"))}
+def load_verdicts() -> tuple[dict, dict, dict]:
+    """원래 정답(사용자 승인 수정 전) · 수정 후 정답(verdicts.csv final_verdict) · 자동 보정 정답(AF1)."""
+    rows = list(csv.DictReader((GOLD / "verdicts.csv").open(encoding="utf-8-sig")))
+    original = {(r["profile_id"], r["program_id"]): r.get("final_verdict_before_fix") or r["final_verdict"] for r in rows}
+    fixed = {(r["profile_id"], r["program_id"]): r["final_verdict"] for r in rows}
     autofix = {(r["profile_id"], r["program_id"]): r["autofix_verdict"]
                for r in csv.DictReader((GOLD / "verdicts_autofix.csv").open(encoding="utf-8-sig"))}
-    return original, autofix
+    return original, fixed, autofix
 
 
 def make_folds(dev_parents: list[str], sentence_rows: list[dict], groups: dict[str, str]) -> dict[str, int]:
@@ -313,7 +315,8 @@ def make_conditions(parent: str, items: list[tuple[str, str, str, str]], variant
 
 
 def verdict_scores(pairs: list[dict]) -> dict:
-    return {basis: E.verdict_metrics([(x[basis], x["auto"]) for x in pairs if x.get(basis)]) for basis in ("original", "autofix")}
+    return {basis: E.verdict_metrics([(x[basis], x["auto"]) for x in pairs if x.get(basis)])
+            for basis in ("original", "fixed", "autofix") if any(x.get(basis) for x in pairs)}
 
 
 # ---------------------------------------------------------------- 교차검증
@@ -459,7 +462,7 @@ def run_cv(data: dict) -> dict:
                                 if key not in verdicts:
                                     continue
                                 auto = reference.judge(conds, prof, pr["program_id"], parent)[0]
-                                pairs[(s, tv, v)].append({"original": verdicts[key], "autofix": autofix.get(key), "auto": auto})
+                                pairs[(s, tv, v)].append({"original": verdicts[key], "fixed": data["fixed"].get(key), "autofix": autofix.get(key), "auto": auto})
         log(f"판정 fold {k} 완료")
     result["verdict"] = {f"{s}|{t}|{v}": verdict_scores(x) for (s, t, v), x in pairs.items()}
     base = result["verdict"]["S0|T0|V0"]["original"]
@@ -621,7 +624,7 @@ def stage_pairs(models: dict, data: dict, programs: list[dict], stage: str) -> l
             if key not in data["verdicts"]:
                 continue
             verdict, fails, unknown = reference.judge(cache[parent], prof, pr["program_id"], parent)
-            out.append({"original": data["verdicts"][key], "autofix": data["autofix"].get(key), "auto": verdict,
+            out.append({"original": data["verdicts"][key], "fixed": data["fixed"].get(key), "autofix": data["autofix"].get(key), "auto": verdict,
                         "parent": parent, "program": pr["program_id"], "profile": prof["profile_id"]})
     return out
 
@@ -670,7 +673,7 @@ def load_all() -> dict:
     conditions = E.load_conditions()
     documents = E.load_documents()
     programs = list(csv.DictReader((GOLD / "programs_summary.csv").open(encoding="utf-8-sig")))
-    verdicts, autofix = load_verdicts()
+    verdicts, fixed, autofix = load_verdicts()
     dev_parents = sorted({d["parent"] for d in documents if d["split"] == "dev"} | {p["parent_id"] for p in programs if p["split"] == "dev"})
     sent_dev = [r for r in sentences if r["split"] == "dev"]
     fold_of = make_folds(dev_parents, sent_dev, groups)
@@ -681,7 +684,7 @@ def load_all() -> dict:
         "docs_dev": [d for d in documents if d["split"] == "dev"], "docs_test": [d for d in documents if d["split"] == "test"],
         "programs_dev": [p for p in programs if p["split"] == "dev"], "programs_test": [p for p in programs if p["split"] == "test"],
         "profiles": json.loads((GOLD / "profiles.json").read_text(encoding="utf-8")),
-        "gold_conditions": load_gold_conditions(), "verdicts": verdicts, "autofix": autofix,
+        "gold_conditions": load_gold_conditions(), "verdicts": verdicts, "fixed": fixed, "autofix": autofix,
     }
 
 
@@ -689,9 +692,14 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dev-only", action="store_true")
     parser.add_argument("--render-only", action="store_true")
+    parser.add_argument("--rescore", action="store_true",
+                        help="이미 고른 설정(JSON의 chosen)을 그대로 다시 학습해 판정 점수만 수정 후 정답 기준으로 다시 잰다 (설정은 바꾸지 않음)")
     args = parser.parse_args()
     if args.render_only:
         write_report(json.loads(OUT_JSON.read_text(encoding="utf-8")))
+        return
+    if args.rescore:
+        rescore()
         return
     data = load_all()
     n_groups = len({data["groups"].get(p[:4], p[:4]) for p in data["fold_of"]})
@@ -732,6 +740,42 @@ def main() -> None:
     OUT_JSON.write_text(json.dumps(payload, ensure_ascii=False, indent=1, default=str), encoding="utf-8", newline="\n")
     write_report(payload)
     log("끝")
+
+
+def rescore() -> None:
+    """사용자 승인 정답 수정(2026-12-02) 뒤 점수를 수정 전·후 두 기준으로 보고하기 위한 재채점.
+    설정·규칙·임계값은 저장된 결과(chosen)를 그대로 쓰고 같은 dev로 같은 순서로 다시 학습한다(결정적).
+    수정 전 기준 점수가 저장된 값과 같은지 확인해 같은 모델임을 보인다."""
+    payload = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+    data = load_all()
+    data["cv"] = payload["cv"]
+    chosen = payload["chosen"]
+    final, base = train_final(data, chosen), baseline_models(data)
+    tests = {"final": evaluate_test(final, data), "baseline": evaluate_test(base, data)}
+    for name in ("final", "baseline"):
+        for task in ("category", "sentence", "type"):
+            old, new = payload["test"][name][task]["macro_f1"], tests[name][task]["macro_f1"]
+            if abs(old - new) > 1e-9:
+                raise SystemExit(f"재학습 모델이 저장된 결과와 다르다: {name} {task} {old} ≠ {new}")
+    stages = {}
+    for name, models in (("baseline", base), ("final", final)):
+        stages[name] = {}
+        for stage in ("a", "b", "c", "ceiling"):
+            pairs = stage_pairs(models, data, data["programs_test"], stage)
+            stages[name][stage] = verdict_scores(pairs)
+            if stage == "a":
+                stages[name]["a3"] = a3_breakdown(pairs, data)
+                stages[name]["a_by_batch"] = {b: verdict_scores([x for x in pairs if E.batch_of(x["parent"]) == b]) for b in ("old", "new")}
+        for stage in ("a", "b", "c", "ceiling"):
+            old, new = payload["stages"][name][stage]["original"], stages[name][stage]["original"]
+            if (old["agreement"], old["false_eligible"]) != (new["agreement"], new["false_eligible"]):
+                raise SystemExit(f"수정 전 기준 점수가 저장된 값과 다르다: {name} {stage}")
+        log(f"{name}: " + " · ".join(f"{s} 수정 전 {stages[name][s]['original']['agreement']:.3f} / 수정 후 {stages[name][s]['fixed']['agreement']:.3f}"
+                                     for s in ("a", "b", "c", "ceiling")))
+    payload["stages"] = stages
+    payload["rescored"] = {"date": date.today().isoformat(), "note": "verdict_corrections.csv(R1) 적용 뒤 같은 모델로 판정만 다시 채점"}
+    OUT_JSON.write_text(json.dumps(payload, ensure_ascii=False, indent=1, default=str), encoding="utf-8", newline="\n")
+    write_report(payload)
 
 
 # ---------------------------------------------------------------- 보고서
