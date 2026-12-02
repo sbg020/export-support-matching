@@ -1,0 +1,27 @@
+{
+ "date": "2026-12-02",
+ "status": "후보 (사이트에 연결하지 않음)",
+ "trained_on": "300건 정답세트 dev",
+ "chosen": {
+  "sentence": "S2",
+  "type": "T2",
+  "value": "V2",
+  "category": "section|balanced|C=16|class|union",
+  "flagged": [
+   "값 V1"
+  ],
+  "base_false_eligible_rate": 0.05945730247406225
+ },
+ "base": {
+  "sentence_C": 16.0,
+  "type_C": 4.0,
+  "category_C": 16.0,
+  "category_threshold": 0.3
+ },
+ "counts": {
+  "sentences": 27970,
+  "conditions": 1392,
+  "documents": 219
+ },
+ "note": "ml/extract.py는 eligibility_v1을 쓴다. 이 폴더는 experiment_macro.py 결과 보관용이다."
+}
