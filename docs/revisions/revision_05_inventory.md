@@ -381,3 +381,7 @@
   - 수정표는 `data/eligibility_goldset/verdict_corrections.csv`다. `manage.py apply_verdict_corrections`로 `verdicts.csv`에 적용했고, 고치기 전 값은 `final_verdict_before_fix` 열에 남겼다.
   - `import_eligibility_goldset`도 다시 내보낼 때 같은 수정을 적용한다. 엑셀 원본·DB·사이트 데이터는 바꾸지 않았다.
   - 같은 모델로 다시 채점한 300건 test 판정 일치율은 수정 후에도 56.6%로 같았다. 고친 test 11행을 두 모델 모두 '신청 불가'로 판정했기 때문이다.
+- **후속 (2026-12-02, `ml/experiment_followup.py`, 보고서 8장):**
+  - 저장 후보 파일을 다시 학습하지 않고 불러 바뀐 정답으로 test를 다시 채점했다. 일치율 56.6% · 오충족률 5.3%로 같았다.
+  - 공고 단위 부트스트랩(1,000회) 95% 구간도 냈다. 기존 설정 대비 차이 구간이 0을 넘는 것은 판정 일치율(+18.4%p)과 조건 유형 Macro F1(+0.035)이다. 분야 Macro F1 차이 구간은 0을 걸친다.
+  - V2 OR 결합 수정안(별도 AND 그룹 / 해당 유형 조건이 없을 때만)은 dev 교차검증에서만 비교했다. dev 기준으로 문장 S1 · 유형 T2 · 값 V2a를 골랐다(일치율 70.5%, 추가 150건 오충족률 4.0%). test 평가는 사용자 확인 뒤 한 번만 한다.

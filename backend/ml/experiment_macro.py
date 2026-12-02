@@ -790,10 +790,13 @@ def pct(x) -> str:
 
 def write_report(payload: dict) -> None:
     md = REPORT_MD.read_text(encoding="utf-8")
+    tail = ""
     if MARK_BEGIN in md:
-        md = md.split(MARK_BEGIN)[0].rstrip() + "\n"
+        md, rest = md.split(MARK_BEGIN, 1)
+        md = md.rstrip() + "\n"
+        tail = rest.split(MARK_END, 1)[1].lstrip("\n") if MARK_END in rest else ""  # 뒤에 붙은 후속 보고(experiment_followup.py)는 남긴다
     audit = json.loads(AUDIT_JSON.read_text(encoding="utf-8"))
-    md += "\n" + MARK_BEGIN + "\n" + render(payload, audit) + "\n" + MARK_END + "\n"
+    md += "\n" + MARK_BEGIN + "\n" + render(payload, audit) + "\n" + MARK_END + "\n" + ("\n" + tail if tail else "")
     REPORT_MD.write_text(md, encoding="utf-8", newline="\n")
 
 
