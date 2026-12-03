@@ -27,7 +27,7 @@ function fit(score: number, criteriaVersion = 'fit-v1'): FitScoreResult {
     baseScore: score,
     factors: [
       { key: 'interest', label: '관심 분야 × 사업 분류 일치도', weight: 0.25, value: 1, contribution: 0.25, reason: '테스트' },
-      { key: 'industry', label: '공고 내용 × KSIC 업종 일치도', weight: 0.25, value: 0, contribution: 0, reason: '테스트' },
+      { key: 'industry', label: '제품·사업 내용 유사도', weight: 0.25, value: 0, contribution: 0, reason: '테스트' },
     ],
     bonusAdjustment: 0,
     bonusApplied: [],

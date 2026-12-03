@@ -22,7 +22,7 @@ export const FIT_V1_WEIGHTS: Record<FitV1FactorKey, number> = {
 
 export const FIT_V1_LABEL: Record<FitV1FactorKey, string> = {
   interest: '관심 분야 × 사업 분류 일치도',
-  industry: '공고 내용 × KSIC 업종 일치도',
+  industry: '제품·사업 내용 유사도',
   stage: '수출단계 × 사업 분류 일치도',
   finance: '재무 원형 × 사업 분류 일치도',
 }

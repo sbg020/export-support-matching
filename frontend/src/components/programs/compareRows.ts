@@ -236,7 +236,7 @@ export function classifyCompareRows(
 
 const FACTOR_SHORT: Record<string, string> = {
   interest: '관심 분야',
-  industry: '업종',
+  industry: '사업 내용',
   stage: '수출단계',
   finance: '재무',
   text: '공고 내용',

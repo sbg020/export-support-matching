@@ -88,7 +88,9 @@ describe('이퓨쳐 재무 비율·수출단계·재무 원형', () => {
     for (const e of set.byId.values()) if (e.eligibility) counts[e.eligibility.status] += 1
     const withFinance = [...set.byId.values()].filter((e) => e.fitFactors.some((f) => f.key === 'finance' && f.value !== null))
     // 2026-10-20 게시 공고 339건 기준 (2026-12-01 정답세트 P151~P300이 같은 공고문의 N번호 147건을 대체한 뒤): 신청 가능 43 · 확인 필요 77 · 신청 불가 219
-    expect(counts).toEqual({ eligible: 43, 'needs-check': 77, ineligible: 219 })
+    // 2026-12-03 자동 추출 공고를 eligibility_v2로 다시 추출한 뒤: N052·N123·N127·N190 확인 필요→신청 불가,
+    // N164 확인 필요→신청 가능, N181 신청 가능→확인 필요 (docs/ml/embedding_comparison.md, revision_05_inventory §27)
+    expect(counts).toEqual({ eligible: 43, 'needs-check': 73, ineligible: 223 })
     expect(withFinance.length).toBe(counts.eligible)
     console.info('[이퓨쳐] 탭별 공고 수', counts)
   })

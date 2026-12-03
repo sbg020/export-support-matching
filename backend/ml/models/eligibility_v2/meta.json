@@ -1,0 +1,61 @@
+{
+ "date": "2026-12-03",
+ "trained_on": "300건 정답세트 dev+test",
+ "source": "자동추출(eligibility_v2)",
+ "selection": {
+  "sentence": "TF-IDF (§7 현재)",
+  "type": "임베딩(kure)",
+  "category": "TF-IDF (§7 현재)"
+ },
+ "sentence": {
+  "tfidf": true,
+  "embedding": null,
+  "prefix": null,
+  "weight": null,
+  "context": false,
+  "C": 16.0,
+  "train_filter": "S2"
+ },
+ "type": {
+  "tfidf": false,
+  "embedding": "nlpai-lab/KURE-v1",
+  "prefix": "",
+  "weight": 1.0,
+  "context": false,
+  "C": 4.0,
+  "rules": "T2"
+ },
+ "category": {
+  "kind": "tfidf",
+  "embedding": null,
+  "prefix": null,
+  "weight": null,
+  "C": 16.0,
+  "input": "section",
+  "rule_mode": "union",
+  "thresholds": [
+   0.45,
+   0.35,
+   0.25,
+   0.2,
+   0.25,
+   0.3,
+   0.3,
+   0.2,
+   0.2,
+   0.1,
+   0.35,
+   0.3,
+   0.35,
+   0.1,
+   0.15
+  ]
+ },
+ "value_variant": "V2",
+ "counts": {
+  "sentences": 37299,
+  "conditions": 1797,
+  "documents": 286
+ },
+ "report": "docs/ml/embedding_comparison.md"
+}

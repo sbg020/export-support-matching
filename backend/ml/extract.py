@@ -3,7 +3,12 @@
 공고 텍스트 → 문장 분류기로 자격·서류 문장 선택 → 유형 분류기로 유형 지정 → 사전·정규식으로 값 추출
 (지역, 기업 유형, 업종, 금액, 연수, 수출액) → 판정식(JSON).
 값이나 판정식을 만들 수 없는 조건은 check("원문 문장")으로 두고 importance는 유형 기본값을 쓴다.
-조건마다 source = 자동추출(eligibility_v1) 과 분류기 확률(confidence)을 남긴다. 판정은 하지 않는다.
+조건마다 source = 자동추출(eligibility_v2) 과 분류기 확률(confidence)을 남긴다. 판정은 하지 않는다.
+
+2026-12-03부터 사이트 추출은 eligibility_v2(ml/models/eligibility_v2, docs/ml/embedding_comparison.md)를 쓴다.
+- 문장 라벨·조건 유형·사업 분류 모델은 과제별로 고른 설정(ml/model_v2.py), 조건 유형은 키워드 규칙 먼저(T2),
+  값 변환은 V2(값사전 정규화 + 문장 속 여러 값, 지역 필수 조건은 한 그룹).
+- 예전 추출(eligibility_v1)은 extract_notice_v1로 남겨 둔다(평가 스크립트 evaluate_goldset300.py가 쓴다).
 """
 from __future__ import annotations
 
@@ -16,8 +21,11 @@ import joblib
 from eligibility.engine import default_importance
 from ml.textify import split_sentences
 
-MODEL_DIR = Path(__file__).resolve().parent / "models" / "eligibility_v1"
-SOURCE = "자동추출(eligibility_v1)"
+MODEL_DIR_V1 = Path(__file__).resolve().parent / "models" / "eligibility_v1"
+MODEL_DIR = Path(__file__).resolve().parent / "models" / "eligibility_v2"
+SOURCE_V1 = "자동추출(eligibility_v1)"
+SOURCE = "자동추출(eligibility_v2)"
+AUTO_SOURCE_PREFIX = "자동추출("
 SIDO = ["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"]
 SIDO_LONG = {
     "서울특별시": "서울", "부산광역시": "부산", "대구광역시": "대구", "인천광역시": "인천", "광주광역시": "광주", "대전광역시": "대전",
@@ -41,11 +49,24 @@ FLAG_HINTS = {
 
 
 @lru_cache(maxsize=1)
+def models_v1():
+    return {
+        "sentence": joblib.load(MODEL_DIR_V1 / "sentence_label.joblib"),
+        "type": joblib.load(MODEL_DIR_V1 / "condition_type.joblib"),
+        "category": joblib.load(MODEL_DIR_V1 / "category.joblib"),
+    }
+
+
+@lru_cache(maxsize=1)
 def models():
+    """eligibility_v2 묶음. 임베딩을 쓰는 모델은 처음 예측할 때 로컬 임베딩 모델을 불러온다."""
+    import json
+
     return {
         "sentence": joblib.load(MODEL_DIR / "sentence_label.joblib"),
         "type": joblib.load(MODEL_DIR / "condition_type.joblib"),
         "category": joblib.load(MODEL_DIR / "category.joblib"),
+        "type_rules": json.loads((MODEL_DIR / "type_rules.json").read_text(encoding="utf-8")),
     }
 
 
@@ -103,8 +124,63 @@ def build_expr(cond_type: str, kind: str, text: str) -> dict:
 
 
 def extract_notice(program_id: str, pages: list[str]) -> dict:
-    """한 공고의 조건·서류·분야 초안."""
+    """한 공고의 조건·서류·분야 초안 (eligibility_v2)."""
+    from ml import model_v2 as M
+
     m = models()
+    sentences = split_sentences(pages)
+    if not sentences:
+        return {"conditions": [], "documents": [], "categories": []}
+    texts = [t for _, t in sentences]
+    rows = M.context_rows(texts)
+    probs = m["sentence"].predict_proba(rows)
+    labels = m["sentence"].classes_
+    best = probs.argmax(axis=1)
+    elig = [i for i, b in enumerate(best) if labels[b] in ("자격-필수", "자격-제외")]
+    type_probs = m["type"].predict_proba([{"x": texts[i]} for i in elig]) if elig else []
+    rules = {t: [(w, p) for w, p in ws] for t, ws in m["type_rules"].items()}
+    conditions, documents = [], []
+    elig_pos = {i: k for k, i in enumerate(elig)}
+    for i, ((page, text), row) in enumerate(zip(sentences, probs)):
+        label, confidence = labels[best[i]], float(row[best[i]])
+        if i in elig_pos:
+            tp = type_probs[elig_pos[i]]
+            t_best = int(tp.argmax())
+            ruled = M.apply_type_rules(text, rules)
+            cond_type = ruled or m["type"].classes_[t_best]
+            type_conf = 1.0 if ruled else float(tp[t_best])
+            kind = "제외" if label == "자격-제외" else "필수"
+            for ct, expr, group in M.value_conditions_v2(cond_type, kind, text):
+                index = len(conditions) + 1
+                conditions.append({
+                    "cond_id": f"{program_id}-X{index:02d}",
+                    "program_id": program_id,
+                    "parent_id": program_id,
+                    "kind": kind,
+                    # 같은 유형의 필수 조건은 같은 그룹(OR)으로 묶는다. 지역(A02·A03) 필수 조건은 한 그룹(REGION)
+                    "group": group if kind == "필수" else "",
+                    "cond_type": ct,
+                    "cond_types": ct,
+                    "affects_verdict": "N" if ct in ("C06", "C07", "C08") else "Y",
+                    "expr": expr,
+                    "expr_text": "확인 필요(원문)" if "check" in expr else "",
+                    "certainty": "애매" if "check" in expr else "명확",
+                    "evidence": text,
+                    "page": page,
+                    "source": SOURCE,
+                    "importance": default_importance(ct),
+                    "confidence": round(min(confidence, type_conf), 3),
+                })
+        elif label == "제출서류":
+            documents.append({"name": text[:80], "evidence": text, "page": page, "confidence": round(confidence, 3)})
+    pred = m["category"].predict([{"x": "\n".join(pages), "lines": texts}])[0]
+    categories = [M.CATEGORIES[j] for j in range(len(M.CATEGORIES)) if pred[j]]
+    return {"conditions": conditions, "documents": documents, "categories": categories}
+
+
+def extract_notice_v1(program_id: str, pages: list[str]) -> dict:
+    """예전 추출 (eligibility_v1). 한 공고의 조건·서류·분야 초안."""
+    m = models_v1()
     sentences = split_sentences(pages)
     if not sentences:
         return {"conditions": [], "documents": [], "categories": []}
@@ -137,7 +213,7 @@ def extract_notice(program_id: str, pages: list[str]) -> dict:
                 "certainty": "애매" if "check" in expr else "명확",
                 "evidence": text,
                 "page": page,
-                "source": SOURCE,
+                "source": SOURCE_V1,
                 "importance": default_importance(cond_type),
                 "confidence": round(min(confidence, float(type_probs[t_best])), 3),
             })

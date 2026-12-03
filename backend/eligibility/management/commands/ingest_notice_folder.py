@@ -17,10 +17,11 @@ from django.db import transaction
 
 from eligibility.goldset import REPO_ROOT
 from eligibility.models import Condition, IngestRecord, Notice
-from ml.extract import SOURCE, extract_metadata, extract_notice
+from ml.extract import AUTO_SOURCE_PREFIX, SOURCE, extract_metadata, extract_notice
 from ml.textify import sha256_of, textify
 
 REPORT = REPO_ROOT / "docs" / "ml" / "batch_report.md"
+MODEL_NAME = SOURCE.removeprefix("자동추출(").rstrip(")")
 SKIP_SUFFIXES = {".zip"}
 from eligibility.site_date import SITE_TODAY
 
@@ -143,7 +144,7 @@ class Command(BaseCommand):
                     "display": display_for(program_id, path.name, meta, result["categories"], result["documents"]),
                     "categories": result["categories"], "documents": result["documents"], "bonuses": [],
                     "summary": {"channel": meta["channel"]}})
-                Condition.objects.filter(notice=notice, source=SOURCE).delete()
+                Condition.objects.filter(notice=notice, source__startswith=AUTO_SOURCE_PREFIX).delete()
                 for c in result["conditions"]:
                     Condition.objects.create(notice=notice, **{k: v for k, v in c.items()})
             confidences = [c["confidence"] for c in result["conditions"]]
@@ -166,7 +167,7 @@ class Command(BaseCommand):
         lines = [
             "# 공고 폴더 적재 결과 (ingest_notice_folder)",
             "",
-            f"> 대상 폴더 `{folder.name}` · 배치 1회 · 추출 모델 eligibility_v1 · 데이터 기준일 {AS_OF}",
+            f"> 대상 폴더 `{folder.name}` · 배치 1회 · 추출 모델 {MODEL_NAME} · 데이터 기준일 {AS_OF}",
             "",
             "| 항목 | 건수 |",
             "|---|---|",

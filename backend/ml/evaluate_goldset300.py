@@ -279,7 +279,7 @@ class FittedCategory:
 def verdict_eval(model_set: dict, docs: list[dict], programs: list[dict], verdicts: dict, profiles: list[dict],
                  gold_conditions: list[dict]) -> dict:
     reference = load_reference()
-    extract.models = lambda: model_set  # extract_notice가 이 모델 묶음을 쓰게 한다
+    extract.models_v1 = lambda: model_set  # extract_notice_v1이 이 모델 묶음을 쓰게 한다
     text_of = {d["parent"]: d["x"] for d in docs}
     pairs, skipped = [], set()
     auto_conditions: dict[str, list[dict]] = {}
@@ -289,7 +289,7 @@ def verdict_eval(model_set: dict, docs: list[dict], programs: list[dict], verdic
             skipped.add(parent)
             continue
         if parent not in auto_conditions:
-            result = extract.extract_notice(parent, [text_of[parent]])
+            result = extract.extract_notice_v1(parent, [text_of[parent]])
             auto_conditions[parent] = [{**c, "expr": json.dumps(c["expr"], ensure_ascii=False)} for c in result["conditions"]]
         for p in profiles:
             gold = verdicts.get((p["profile_id"], pr["program_id"]))

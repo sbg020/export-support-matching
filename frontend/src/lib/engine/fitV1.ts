@@ -22,7 +22,6 @@ import {
 } from '@/constants/fitV1'
 import { INTEREST_CATEGORIES, categoryName } from '@/constants/categories'
 import { EXPORT_STAGE_OPTIONS, optionLabel } from '@/constants/options'
-import { industryTagsForKsic } from '@/constants/ksicIndustryTags'
 import { financeSummary } from '@/lib/finance'
 import { ARCHETYPE_REFERENCE, assignCluster, specialRuleFor } from './archetypeReference'
 
@@ -38,7 +37,7 @@ const INDUSTRY_WORDS: Record<string, string[]> = {
 
 export interface FitV1Context {
   diagnosis: ExportStageDiagnosis | null
-  /** 업종 언급이 없는 공고의 글자 2-gram TF-IDF 코사인 유사도 (0~1). 계산할 수 없으면 없음 */
+  /** 업종 조건이 없는 공고의 업종명·제품 × 공고 본문 글자 2-gram TF-IDF 코사인 유사도 (0~1). 계산할 수 없으면 없음 */
   textSimilarity: Map<string, number>
   asOf: IsoDate | null
 }
@@ -63,6 +62,20 @@ export function noticeIndustryTags(p: Program): string[] {
   const text = [p.title, p.targetDescription].filter(Boolean).join(' ')
   for (const [tag, words] of Object.entries(INDUSTRY_WORDS)) if (words.some((w) => text.includes(w))) tags.add(tag)
   return [...tags]
+}
+
+export const INDUSTRY_IN_ELIGIBILITY = '업종 조건은 신청 자격에서 이미 확인함'
+
+/** 판정에 반영되는 업종 조건(A04, field=industry 또는 판정식 atom=industry)이 있는 공고인지 */
+export function hasIndustryCondition(p: Program): boolean {
+  const mentionsIndustry = (e: unknown): boolean => {
+    if (!e || typeof e !== 'object') return false
+    if (Array.isArray(e)) return e.some(mentionsIndustry)
+    const o = e as Record<string, unknown>
+    if (o.atom === 'industry') return true
+    return Object.values(o).some(mentionsIndustry)
+  }
+  return (p.conditions ?? []).some((c) => c.affectsVerdict && c.condType === 'A04' && (c.field === 'industry' || mentionsIndustry(c.expr)))
 }
 
 function factor(key: FitV1FactorKey, value: number | null, reason: string): FitFactorResult {
@@ -171,19 +184,16 @@ export function computeFitV1Factors(profile: CompanyProfile, program: Program, c
     out.push(factor('interest', hit.length > 0 ? 1 : 0, hit.length > 0 ? `관심 분야와 겹치는 분류: ${categoriesText(hit)}` : '관심 분야와 겹치는 사업 분류 없음'))
   }
 
-  // 2) 공고 내용 × KSIC 업종
-  const companyTags = industryTagsForKsic(profile.ksicCode)
-  const hasCompanyInput = Boolean(profile.ksicCode || profile.industryName || profile.productName)
-  const mentioned = noticeIndustryTags(program)
-  if (!hasCompanyInput) {
-    out.push(factor('industry', null, 'KSIC·업종명·제품을 입력하지 않아 제외'))
-  } else if (mentioned.length > 0 && companyTags) {
-    const hit = mentioned.filter((t) => companyTags.includes(t))
-    out.push(factor('industry', hit.length > 0 ? 1 : 0, hit.length > 0 ? `공고 업종(${mentioned.join('·')})과 일치` : `공고 업종(${mentioned.join('·')})과 다름`))
+  // 2) 제품·사업 내용 유사도 (2026-12-03: 업종 조건이 있는 공고는 신청 자격에서 이미 확인하므로 다시 세지 않는다)
+  const hasCompanyText = Boolean(profile.industryName || profile.productName)
+  if (hasIndustryCondition(program)) {
+    out.push(factor('industry', null, INDUSTRY_IN_ELIGIBILITY))
+  } else if (!hasCompanyText) {
+    out.push(factor('industry', null, '업종명·제품을 입력하지 않아 제외'))
   } else {
     const sim = context.textSimilarity.get(program.id)
     if (sim === undefined) out.push(factor('industry', null, '업종명·제품 설명이 짧아 유사도를 계산하지 못해 제외'))
-    else out.push(factor('industry', Math.round(sim * 1000) / 1000, `업종 언급이 없는 공고: 업종명·제품과 공고 본문의 글자 유사도 ${(sim * 100).toFixed(0)}%`))
+    else out.push(factor('industry', Math.round(sim * 1000) / 1000, `업종명·제품과 공고 본문의 글자 유사도 ${(sim * 100).toFixed(0)}%`))
   }
 
   // 3) 수출단계 × 사업 분류
