@@ -18,6 +18,7 @@ import {
   ARCHETYPE_CATEGORY,
   ARCHETYPE_GUIDE,
   FINANCE_ASSUMPTION_NOTE,
+  CONTENT_SIMILARITY_CHECK_NOTE,
   FIT_V1_LABEL,
   FIT_V1_MAPPING_VERSIONS,
   FIT_V1_STATUS_LABEL,
@@ -178,6 +179,7 @@ function downloadStrategyTemplate() {
         />
 
         <p class="fs-sm text-muted-strong mt-2 mb-0">{{ FINANCE_ASSUMPTION_NOTE }}</p>
+        <p class="fs-sm text-muted-strong mt-2 mb-0">{{ CONTENT_SIMILARITY_CHECK_NOTE }}</p>
 
         <h3 class="settings-subtitle">수출단계 × 사업 분류 매칭표 ({{ FIT_V1_MAPPING_VERSIONS[0] }})</h3>
         <AdminTable

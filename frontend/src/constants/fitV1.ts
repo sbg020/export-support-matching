@@ -7,6 +7,9 @@ import type { ExportStage, SupportCategoryCode } from '@/types/program'
 export const FIT_V1_VERSION = 'fit-v1'
 export const FIT_V1_MAPPING_VERSIONS = ['stage-category-v1', 'archetype-category-v1']
 export const FIT_V1_STATUS_LABEL = '검증 전 시험값'
+/** 제품·사업 내용 유사도 검증 (docs/ml/fit_similarity_eval.md, 2026-12-04) */
+export const CONTENT_SIMILARITY_CHECK_NOTE =
+  '제품·사업 내용 유사도는 팀이 기업·공고 50쌍에 매긴 관련도와 비교했을 때 글자 유사도와 로컬 임베딩 3종 모두 거의 맞지 않았습니다(AUC 0.41~0.56). 임베딩이 더 낫다는 근거가 없어 글자 유사도를 유지하며, 이 요소는 참고값으로 봅니다.'
 export const FINANCE_ASSUMPTION_NOTE =
   '재무 원형과 지원 분야의 연결은 실증 근거가 아니라 선행연구에 기반한 가정이므로, 이용 데이터가 쌓이면 보정합니다.'
 

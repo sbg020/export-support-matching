@@ -5,7 +5,7 @@ import StatusBadge from '@/components/common/StatusBadge.vue'
 import RecommendationList from '@/components/programs/RecommendationList.vue'
 import CommonChecksPanel from '@/components/programs/CommonChecksPanel.vue'
 import CompareDock from '@/components/programs/CompareDock.vue'
-import { FIT_V1_LABEL, FIT_V1_STATUS_LABEL, FIT_V1_VERSION, FIT_V1_WEIGHTS, FINANCE_ASSUMPTION_NOTE, FIT_V1_MAPPING_VERSIONS, type FitV1FactorKey } from '@/constants/fitV1'
+import { FIT_V1_LABEL, FIT_V1_STATUS_LABEL, FIT_V1_VERSION, FIT_V1_WEIGHTS, FINANCE_ASSUMPTION_NOTE, CONTENT_SIMILARITY_CHECK_NOTE, FIT_V1_MAPPING_VERSIONS, type FitV1FactorKey } from '@/constants/fitV1'
 import { isSourceConnected, programRepository } from '@/repositories'
 
 /** 적합도 v1 가중치 (REVISION_05 §6.4) */
@@ -63,7 +63,7 @@ const connected = isSourceConnected(programRepository.source)
                 적합도 기준 <strong>{{ FIT_V1_VERSION }}</strong> ({{ FIT_V1_STATUS_LABEL }}) · 가중치 {{ weightText }}
               </p>
               <p class="split__note">
-                매칭표 {{ FIT_V1_MAPPING_VERSIONS.join(', ') }} (가설). {{ FINANCE_ASSUMPTION_NOTE }}
+                매칭표 {{ FIT_V1_MAPPING_VERSIONS.join(', ') }} (가설). {{ FINANCE_ASSUMPTION_NOTE }} {{ CONTENT_SIMILARITY_CHECK_NOTE }}
               </p>
             </section>
             <section class="split__col" aria-labelledby="criteria-cost">
