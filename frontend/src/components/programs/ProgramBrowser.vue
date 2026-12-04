@@ -6,7 +6,7 @@
  * 추천순은 자격 상태 → 적합도 → 마감일 → ID 순서다 (REVISION_02 §7.1).
  */
 import { computed, ref, watch } from 'vue'
-import { IconAdjustmentsHorizontal, IconRefresh, IconSearch, IconX } from '@tabler/icons-vue'
+import { IconAdjustmentsHorizontal, IconChevronLeft, IconChevronRight, IconRefresh, IconSearch, IconX } from '@tabler/icons-vue'
 import type { ProgramSort } from '@/types/program'
 import { SORT_OPTIONS } from '@/constants/options'
 import { useProgramFilters } from '@/composables/useProgramFilters'
@@ -54,6 +54,32 @@ const sortedItems = computed(() => {
   const evaluations = evaluation.evaluations.value
   return [...items.value].sort((a, b) => compareRecommended(a, b, evaluations, compareProgramIds))
 })
+
+/** 한 쪽에 공고 10개 (2026-12-04). 검색어·필터·정렬이 바뀌면 첫 쪽으로 돌아간다 */
+const PAGE_SIZE = 10
+const page = ref(1)
+watch(
+  () => JSON.stringify(filters.query.value),
+  () => {
+    page.value = 1
+  },
+)
+const pageCount = computed(() => Math.max(1, Math.ceil(sortedItems.value.length / PAGE_SIZE)))
+watch(pageCount, (count) => {
+  if (page.value > count) page.value = count
+})
+const pagedItems = computed(() => sortedItems.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE))
+/** 쪽 번호 버튼: 지금 쪽 앞뒤 2쪽씩 (최대 5개) */
+const pageNumbers = computed(() => {
+  const count = pageCount.value
+  const start = Math.max(1, Math.min(page.value - 2, count - 4))
+  const end = Math.min(count, start + 4)
+  return Array.from({ length: end - start + 1 }, (_, i) => start + i)
+})
+function goPage(n: number) {
+  page.value = Math.min(Math.max(1, n), pageCount.value)
+  document.getElementById(`${idPrefix}-results-title`)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+}
 
 /* 비교 선택 (공통) */
 function toggleCompare(id: string, checked: boolean): boolean {
@@ -212,7 +238,7 @@ const resultCountFormat = (n: number) => `${n}건`
             </EmptyState>
 
             <ul v-else class="program-list">
-              <li v-for="program in sortedItems" :key="program.id">
+              <li v-for="program in pagedItems" :key="program.id">
                 <ProgramCard
                   :program="program"
                   :evaluation="evaluation.get(program.id)"
@@ -222,6 +248,29 @@ const resultCountFormat = (n: number) => `${n}건`
                 />
               </li>
             </ul>
+            <nav v-if="hasPrograms && pageCount > 1" class="program-pager" aria-label="공고 목록 쪽">
+              <button type="button" class="btn btn-ghost btn-sm" :disabled="page <= 1" @click="goPage(page - 1)">
+                <IconChevronLeft :size="16" stroke-width="2" aria-hidden="true" />
+                이전
+              </button>
+              <button
+                v-for="n in pageNumbers"
+                :key="n"
+                type="button"
+                class="btn btn-sm program-pager__num"
+                :class="n === page ? 'btn-primary' : 'btn-ghost'"
+                :aria-current="n === page ? 'page' : undefined"
+                :aria-label="`${n}쪽`"
+                @click="goPage(n)"
+              >
+                {{ n }}
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" :disabled="page >= pageCount" @click="goPage(page + 1)">
+                다음
+                <IconChevronRight :size="16" stroke-width="2" aria-hidden="true" />
+              </button>
+              <span class="program-pager__info">{{ page }} / {{ pageCount }}쪽</span>
+            </nav>
           </template>
         </div>
 
@@ -247,6 +296,25 @@ const resultCountFormat = (n: number) => `${n}건`
 </template>
 
 <style scoped>
+.program-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+}
+
+.program-pager__num {
+  min-width: 36px;
+}
+
+.program-pager__info {
+  margin-left: var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+
 .browser {
   display: flex;
   flex-direction: column;

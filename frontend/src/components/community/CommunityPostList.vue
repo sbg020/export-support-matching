@@ -8,7 +8,8 @@ import { computed } from 'vue'
 import { IconMessages } from '@tabler/icons-vue'
 import type { CommunityBoard, CommunityPost } from '@/types/community'
 import { COMMUNITY_BOARDS } from '@/constants/community'
-import { formatPostDate } from '@/lib/communityDisplay'
+import { formatPostDate, reviewStars } from '@/lib/communityDisplay'
+import StarRating from '@/components/community/StarRating.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import { siteNow } from '@/lib/siteClock'
 
@@ -27,6 +28,8 @@ const props = withDefaults(
 )
 
 const definition = computed(() => COMMUNITY_BOARDS[props.board])
+/** 지원사업 후기는 조회·추천 대신 별점 (공지 글은 별점 없음) */
+const stars = computed(() => props.board === 'reviews')
 const rows = computed(() => [
   ...props.notices.map((post) => ({ post, number: '공지' })),
   ...props.posts.map((post, index) => ({
@@ -59,7 +62,7 @@ function categoryLabel(post: CommunityPost): string {
             <th scope="col">제목</th>
             <th scope="col">작성자</th>
             <th scope="col">등록일</th>
-            <th scope="col">조회 · 추천</th>
+            <th scope="col">{{ stars ? '별점' : '조회 · 추천' }}</th>
           </tr>
         </thead>
         <tbody>
@@ -78,7 +81,11 @@ function categoryLabel(post: CommunityPost): string {
               <span v-if="row.post.author.kind === 'operator'" class="post-badge">운영자</span>
             </td>
             <td>{{ formatPostDate(row.post.createdAt, now) }}</td>
-            <td>{{ row.post.viewCount }} · {{ row.post.likeCount }}</td>
+            <td v-if="stars">
+              <StarRating v-if="!row.post.isNotice" :value="reviewStars(row.post.id)" />
+              <template v-else>-</template>
+            </td>
+            <td v-else>{{ row.post.viewCount }} · {{ row.post.likeCount }}</td>
           </tr>
         </tbody>
       </table>
@@ -91,8 +98,9 @@ function categoryLabel(post: CommunityPost): string {
           <span v-if="row.post.commentCount > 0">[{{ row.post.commentCount }}]</span>
         </RouterLink>
         <p class="post-card__meta">
-          {{ row.post.author.label }} · {{ formatPostDate(row.post.createdAt, now) }} · 조회 {{ row.post.viewCount }} ·
-          추천 {{ row.post.likeCount }}
+          {{ row.post.author.label }} · {{ formatPostDate(row.post.createdAt, now) }}
+          <template v-if="!stars"> · 조회 {{ row.post.viewCount }} · 추천 {{ row.post.likeCount }}</template>
+          <template v-else-if="!row.post.isNotice"> · <StarRating :value="reviewStars(row.post.id)" /></template>
         </p>
       </li>
     </ul>

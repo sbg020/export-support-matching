@@ -185,9 +185,10 @@ async function onWrite() {
             </button>
           </div>
         </div>
-        <DisabledReason v-if="writeDisabled" :id="writeReasonId">
-          {{ COMMUNITY_WRITE_DISABLED_REASON }}<template v-if="board === 'reviews'"> {{ REVIEW_WRITE_RULE }}</template>
-          <RouterLink :to="{ name: 'community-write', params: { board } }" class="ms-1">글쓰기 양식 미리 보기</RouterLink>
+        <!-- 2026-12-04: 화면에는 후기 작성 규칙만 보이고, 글쓰기 비활성 이유는 화면낭독기에만 읽힌다 -->
+        <DisabledReason v-if="writeDisabled" :id="writeReasonId" :class="{ 'visually-hidden': board !== 'reviews' }">
+          <span class="visually-hidden">{{ COMMUNITY_WRITE_DISABLED_REASON }}</span>
+          <template v-if="board === 'reviews'">{{ REVIEW_WRITE_RULE }}</template>
         </DisabledReason>
         <p v-else-if="!authenticated" class="board-tools__note">글쓰기는 로그인한 회원만 할 수 있습니다. 읽기는 로그인 없이 할 수 있습니다.</p>
 

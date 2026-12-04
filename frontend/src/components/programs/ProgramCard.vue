@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * 공고 카드. 실제 공고(Program)가 있을 때만 렌더링한다.
- * 순서: 신청 자격 → 적합도 → 추천 이유. 신청 불가인 공고는 적합도보다 자격 상태를 먼저 보여 준다.
+ * 오른쪽 위에 신청 자격 배지와 적합도 점수만 작게 둔다 (2026-12-04). 신청 불가인 공고는 점수를 흐리게 보여 준다.
+ * 접수 상태는 기관 이름 옆에 둔다.
  */
 import { computed } from 'vue'
 import { IconBookmark } from '@tabler/icons-vue'
@@ -50,31 +51,24 @@ const periodText = computed(() => applyPeriodText(props.program) ?? props.progra
   <article class="program-card surface-card" :aria-labelledby="titleId">
     <header class="program-card__header">
       <div>
-        <p class="program-card__agency"><DataValue :value="agencyText(program)" /></p>
+        <p class="program-card__agency">
+          <DataValue :value="agencyText(program)" /> · <DataValue :value="receptionStatusWithBasisText(program)" />
+        </p>
         <h3 :id="titleId" class="program-card__title">
           <RouterLink :to="{ name: 'program-detail', params: { id: program.id } }">
             <DataValue :value="programTitleText(program)" missing-label="공고명 없음" />
           </RouterLink>
         </h3>
       </div>
-      <span class="program-card__reception"><DataValue :value="receptionStatusWithBasisText(program)" /></span>
-    </header>
-
-    <div class="program-card__judgement">
-      <div>
-        <p class="program-card__label">신청 자격</p>
-        <EligibilityBadge
-          :status="eligibility?.status ?? null"
-          :self-checked-count="eligibility?.selfCheckedCount ?? 0"
-        />
-      </div>
-      <div :class="{ 'is-muted': eligibility?.status === 'ineligible' }">
-        <p class="program-card__label">적합도</p>
-        <span class="program-card__fit">
+      <div class="program-card__judgement">
+        <span class="visually-hidden">신청 자격</span>
+        <EligibilityBadge :status="eligibility?.status ?? null" size="sm" />
+        <span class="program-card__fit" :class="{ 'is-muted': eligibility?.status === 'ineligible' }">
+          <span class="visually-hidden">적합도</span>
           <DataValue :value="fit?.score ?? null" :format="(score: number) => `${score}점`" />
         </span>
       </div>
-    </div>
+    </header>
 
     <InfoList :columns="2" compact>
       <InfoRow label="접수기간" :value="periodText" />
@@ -142,34 +136,19 @@ const periodText = computed(() => applyPeriodText(props.program) ?? props.progra
   text-decoration: underline;
 }
 
-.program-card__reception {
-  flex-shrink: 0;
-  max-width: 45%;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  text-align: right;
-}
-
 .program-card__judgement {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
-}
-
-.program-card__label {
-  margin-bottom: 4px;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-semibold);
-  color: var(--color-text-muted);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
 }
 
 .program-card__fit {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
+  white-space: nowrap;
 }
 
 .is-muted {
@@ -204,10 +183,6 @@ const periodText = computed(() => applyPeriodText(props.program) ?? props.progra
 @media (max-width: 575.98px) {
   .program-card__header {
     flex-direction: column;
-  }
-  .program-card__reception {
-    max-width: none;
-    text-align: left;
   }
 }
 </style>
