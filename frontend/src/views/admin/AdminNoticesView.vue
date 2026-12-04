@@ -238,7 +238,7 @@ function openEdit(n: AdminNoticeSummary) {
       </form>
       <template #footer>
         <button type="button" class="btn btn-secondary" @click="editOpen = false">닫기</button>
-        <StoreButton label="저장" variant="primary" />
+        <StoreButton label="저장" variant="primary" quiet-reason />
       </template>
     </AppModal>
   </div>

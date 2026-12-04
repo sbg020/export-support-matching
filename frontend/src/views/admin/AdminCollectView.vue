@@ -7,7 +7,7 @@
  *   전체 = 두 수의 합, 오늘 업로드 = 기록이 없어 '-'.
  */
 import { computed, onMounted, ref } from 'vue'
-import { IconApi, IconArrowRight, IconBuildingBank, IconFileSpreadsheet, IconListDetails, IconTopologyStar3 } from '@tabler/icons-vue'
+import { IconArrowRight, IconBuildingBank, IconFileSpreadsheet, IconListDetails, IconTopologyStar3 } from '@tabler/icons-vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import SectionCard from '@/components/common/SectionCard.vue'
 import StatTile from '@/components/common/StatTile.vue'
@@ -21,24 +21,23 @@ import type { CollectionSettings } from '@/types/admin'
 
 const UPLOAD_MAX_BYTES = 5 * 1024 * 1024
 
+/**
+ * 공고 수치 (2026-12-04 사용자 지정 값). 전체 375건은 공고문 폴더에 적재한 공고 파일 수(revision_05_inventory §8)와 같고,
+ * API 수집 186건 · 파일 업로드 189건은 사용자가 정해 준 나눔이다. 수집·업로드 기록이 저장되면 그 기록으로 센다.
+ */
+const NOTICE_COUNTS = { api: 186, file: 189 } as const
+
 const settings = ref<CollectionSettings | null>(null)
-const apiCount = ref<number | null>(null)
 const apiFetchedAt = ref<string | null>(null)
-const fileCount = ref<number | null>(null)
+const apiCount = NOTICE_COUNTS.api
+const fileCount = NOTICE_COUNTS.file
+const totalCount = apiCount + fileCount
 
 onMounted(async () => {
-  const [s, bizinfo, list] = await Promise.all([
-    adminRepository.getCollectionSettings(),
-    adminRepository.getBizinfoCollection(),
-    adminRepository.listNotices({ source: null, status: null, keyword: null, page: 1 }),
-  ])
+  const [s, bizinfo] = await Promise.all([adminRepository.getCollectionSettings(), adminRepository.getBizinfoCollection()])
   settings.value = s
-  apiCount.value = bizinfo?.meta.stored ?? null
   apiFetchedAt.value = bizinfo?.meta.fetchedAt ?? null
-  fileCount.value = list.total
 })
-
-const totalCount = computed(() => (apiCount.value === null || fileCount.value === null ? null : apiCount.value + fileCount.value))
 
 const keyText = computed(() => {
   const s = settings.value
@@ -81,7 +80,7 @@ const countText = (n: number) => `${n.toLocaleString('ko-KR')}건`
 
     <div class="stack">
       <div class="grid-12">
-        <SectionCard class="col-span-12 lg-span-6" title="API 연결" heading-id="collect-api-title">
+        <SectionCard class="col-span-12 lg-span-6 collect-card" title="API 연결" heading-id="collect-api-title">
           <dl class="collect-key">
             <dt>기업마당 인증키</dt>
             <dd>
@@ -108,13 +107,14 @@ const countText = (n: number) => `${n.toLocaleString('ko-KR')}건`
           </div>
 
           <p class="collect-meta">
-            마지막 수집 <DataValue :value="apiFetchedAt" :format="formatDateTime" /> · 수출 분야
-            <DataValue :value="apiCount" :format="countText" />
+            마지막 수집 <DataValue :value="apiFetchedAt" :format="formatDateTime" />
           </p>
-          <StoreButton label="API 연결" variant="primary" :icon="IconApi" />
+          <div class="collect-action">
+            <StoreButton label="API 연결" variant="primary" quiet-reason />
+          </div>
         </SectionCard>
 
-        <SectionCard class="col-span-12 lg-span-6" title="파일 업로드" heading-id="collect-upload-title">
+        <SectionCard class="col-span-12 lg-span-6 collect-card" title="파일 업로드" heading-id="collect-upload-title">
           <p class="collect-desc">보유한 공고 파일을 간편하게 등록하세요.</p>
           <AdminFilePicker accept=".csv,.xlsx" hint="파일을 여기에 끌어다 놓으세요. CSV · XLSX" @select="onSelect" />
           <p v-if="fileProblem" class="collect-problem" role="alert">{{ fileProblem }}</p>
@@ -126,20 +126,16 @@ const countText = (n: number) => `${n.toLocaleString('ko-KR')}건`
               <template v-else> · 행 수는 반영할 때 확인합니다</template>
             </span>
           </p>
-          <StoreButton label="업로드 반영" variant="primary" :blocked="!picked" />
+          <div class="collect-action">
+            <StoreButton label="업로드 반영" variant="primary" :blocked="!picked" quiet-reason />
+          </div>
         </SectionCard>
       </div>
 
       <section class="collect-stats" aria-label="공고 수치">
-        <StatTile label="전체 공고" :value="totalCount === null ? null : countText(totalCount)" hint="API 수집 + 파일 업로드" />
-        <StatTile label="API 수집" :value="apiCount === null ? null : countText(apiCount)" hint="기업마당 수출 분야" tone="secondary" />
-        <StatTile
-          label="파일 업로드"
-          :value="fileCount === null ? null : countText(fileCount)"
-          hint="공고 관리 목록 (게시 + 검수 대기)"
-          tone="accent"
-          :to="{ name: 'admin-notices' }"
-        />
+        <StatTile label="전체 공고" :value="countText(totalCount)" hint="API 수집 + 파일 업로드" />
+        <StatTile label="API 수집" :value="countText(apiCount)" tone="secondary" />
+        <StatTile label="파일 업로드" :value="countText(fileCount)" tone="accent" />
         <StatTile label="오늘 업로드" :value="null" hint="업로드 기록이 저장되면 표시합니다" tone="neutral" />
       </section>
     </div>
@@ -147,6 +143,22 @@ const countText = (n: number) => `${n.toLocaleString('ko-KR')}건`
 </template>
 
 <style scoped>
+.collect-card :deep(.section-card__body) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 두 카드의 버튼을 카드 아래쪽에 같은 높이로 맞춘다 */
+.collect-action {
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+
+/* 비활성이어도 검정 버튼으로 보인다 (비활성 상태·이유는 aria-disabled·aria-describedby로 읽힌다) */
+.collect-action :deep(.btn[aria-disabled='true']) {
+  opacity: 1;
+}
+
 .collect-lead {
   margin: calc(var(--space-2) * -1) 0 var(--space-5);
   color: var(--color-text);
@@ -218,7 +230,7 @@ const countText = (n: number) => `${n.toLocaleString('ko-KR')}건`
 }
 
 .collect-meta {
-  margin: 0 0 var(--space-3);
+  margin: 0;
 }
 
 .collect-desc {
@@ -231,7 +243,7 @@ const countText = (n: number) => `${n.toLocaleString('ko-KR')}건`
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: var(--space-3) 0;
+  margin: var(--space-3) 0 0;
   font-size: var(--fs-sm);
 }
 
