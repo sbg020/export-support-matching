@@ -148,7 +148,7 @@ export function evaluateAll(
     tabs.set(program.id, classifyTabs(program.conditions, engineProfile, program.id, program.parentId, answers))
   }
 
-  // 적합도 v1.1: 관심 분야 · 수출단계 · 재무 원형 (2026-12-04 제품·사업 내용 유사도 삭제)
+  // 적합도 v1.2: 관심 분야 · 수출단계 · 재무 원형 · 기업 인증 (2026-12-04 제품·사업 내용 유사도 삭제, 기업 인증 추가)
   const fitContext = { diagnosis, asOf: context.asOf }
 
   const byId = new Map<string, ProgramEvaluation>()

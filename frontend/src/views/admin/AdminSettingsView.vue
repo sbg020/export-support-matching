@@ -138,7 +138,7 @@ function downloadStrategyTemplate() {
       <SectionCard
         title="적합도 가중치"
         heading-id="settings-fit-title"
-        :description="`가중치 버전 ${FIT_V1_VERSION} · ${FIT_V1_STATUS_LABEL} · 3개 요소 각 1/3 (가점 요소·제품·사업 내용 유사도 삭제, 업종은 신청 자격에서 확인)`"
+        :description="`가중치 버전 ${FIT_V1_VERSION} · ${FIT_V1_STATUS_LABEL} · 관심 분야·수출단계·재무 원형 각 0.30, 기업 인증 0.10 (가점 요소·제품·사업 내용 유사도 삭제, 업종은 신청 자격에서 확인)`"
       >
         <AdminTable label="적합도 가중치" :columns="['항목', '현재 가중치', '바꿀 가중치']" :row-count="FIT_KEYS.length">
           <tr v-for="key in FIT_KEYS" :key="key">

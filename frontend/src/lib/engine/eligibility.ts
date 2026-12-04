@@ -502,6 +502,16 @@ const CERTIFICATION_WORDS: [string, string][] = [
   ['사회적기업', 'social'],
 ]
 
+/** 프로필 인증(2026-12-04부터 이름으로 저장, 예전에는 선택지 코드) → 예전 코드 집합 */
+function certificationCodes(values: string[]): Set<string> {
+  const codes = new Set<string>()
+  for (const value of values) {
+    codes.add(value)
+    for (const [word, code] of CERTIFICATION_WORDS) if (compact(value).includes(word)) codes.add(code)
+  }
+  return codes
+}
+
 function evaluateCertification(rule: EligibilityRule, profile: CompanyProfile): Match {
   if (profile.certificationStatus === null) return missingInput('기업 인증', 5)
   const companyValue =
@@ -515,7 +525,8 @@ function evaluateCertification(rule: EligibilityRule, profile: CompanyProfile): 
     if (code) known.push(code)
     else unknown.push(token)
   }
-  const has = known.some((code) => profile.certifications.includes(code))
+  const held = certificationCodes(profile.certifications)
+  const has = known.some((code) => held.has(code))
   if (has) return { kind: 'yes', reason: '공고에 적힌 인증을 보유하고 있습니다.', companyValue }
   if (unknown.length > 0) {
     return notAutomatable(`프로필로 확인할 수 없는 인증(${unknown.join(', ')})이라 직접 확인이 필요합니다.`, companyValue)
@@ -825,7 +836,7 @@ export function evaluateEligibility(
 /** 프로필로 확인할 수 있는 인증·지식재산권 코드 */
 export function profileHoldingCodes(profile: CompanyProfile): Set<string> {
   const codes = new Set<string>()
-  if (profile.certificationStatus === 'has') profile.certifications.forEach((c) => codes.add(c))
+  if (profile.certificationStatus === 'has') certificationCodes(profile.certifications).forEach((c) => codes.add(c))
   if (profile.ipStatus === 'has') profile.ipTypes.forEach((c) => codes.add(c))
   return codes
 }

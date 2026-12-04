@@ -1,0 +1,1637 @@
+{
+ "meta": {
+  "schemaVersion": 1,
+  "source": "EC_기업인증요소_목록.xlsx (2026-12-04)",
+  "counts": {
+   "certifications": 72,
+   "noticeItems": 54
+  }
+ },
+ "certifications": [
+  {
+   "no": 1,
+   "category": "필수 자격",
+   "name": "넥스트 유니콘 기업",
+   "label": "넥스트 유니콘 기업",
+   "relatedNotices": "P014",
+   "note": "지정",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 2,
+   "category": "필수 자격",
+   "name": "경북PRIDE기업",
+   "label": "경북PRIDE기업",
+   "relatedNotices": "P057(-01,-02)",
+   "note": "지자체 지정",
+   "selectable": true,
+   "aliases": [
+    "경북PRIDE",
+    "경북 프라이드",
+    "프라이드기업"
+   ]
+  },
+  {
+   "no": 3,
+   "category": "필수 자격",
+   "name": "(pre)명품강소기업",
+   "label": "(pre)명품강소기업",
+   "relatedNotices": "P070",
+   "note": "광주 우수기업군 중 1개",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 4,
+   "category": "필수 자격",
+   "name": "우수중소기업인",
+   "label": "우수중소기업인",
+   "relatedNotices": "P070",
+   "note": "광주 우수기업군 중 1개",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 5,
+   "category": "필수 자격",
+   "name": "일자리우수기업",
+   "label": "일자리우수기업",
+   "relatedNotices": "P070",
+   "note": "광주 우수기업군 중 1개",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 6,
+   "category": "필수 자격",
+   "name": "광주형일자리기업",
+   "label": "광주형일자리기업",
+   "relatedNotices": "P070",
+   "note": "광주 우수기업군 중 1개",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 7,
+   "category": "필수 자격",
+   "name": "산업안전보건우수기업 (광주광역시)",
+   "label": "산업안전보건우수기업 (광주광역시)",
+   "relatedNotices": "P070",
+   "note": "광주 우수기업군 중 1개",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 8,
+   "category": "필수 자격",
+   "name": "전북 글로벌 IP스타기업",
+   "label": "전북 글로벌 IP스타기업",
+   "relatedNotices": "P120, P121",
+   "note": "지자체 지정",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 9,
+   "category": "필수 자격",
+   "name": "글로벌 IP스타기업 (충북지식재산센터)",
+   "label": "글로벌 IP스타기업 (충북지식재산센터)",
+   "relatedNotices": "P142, P143, P144",
+   "note": "지자체 지정",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 10,
+   "category": "기업 유형",
+   "name": "벤처기업",
+   "label": "벤처기업",
+   "relatedNotices": "P056",
+   "note": "company_type 값 (중소기업 또는 벤처기업)",
+   "selectable": true,
+   "aliases": [
+    "벤처",
+    "벤처기업 확인",
+    "벤처기업확인기업"
+   ]
+  },
+  {
+   "no": 11,
+   "category": "제품·해외규격 인증 조건",
+   "name": "미국 수출 필수 인증",
+   "label": "미국 수출 필수 인증",
+   "relatedNotices": "P002",
+   "note": "필수 (C03)",
+   "selectable": false,
+   "aliases": []
+  },
+  {
+   "no": 12,
+   "category": "제품·해외규격 인증 조건",
+   "name": "해외규격인증 (마감일까지 획득·갱신, 2026년 발행)",
+   "label": "해외규격인증 (마감일까지 획득·갱신, 2026년 발행)",
+   "relatedNotices": "P034",
+   "note": "필수 (C03)",
+   "selectable": false,
+   "aliases": []
+  },
+  {
+   "no": 13,
+   "category": "제품·해외규격 인증 조건",
+   "name": "대상 해외규격 인증 (붙임3, 567개)",
+   "label": "대상 해외규격 인증 (붙임3, 567개)",
+   "relatedNotices": "P039",
+   "note": "필수 (C03)",
+   "selectable": false,
+   "aliases": []
+  },
+  {
+   "no": 14,
+   "category": "제품·해외규격 인증 조건",
+   "name": "일본 판매 필수 인증·수입 체계 (PMDA 승인 등)",
+   "label": "일본 판매 필수 인증·수입 체계 (PMDA 승인 등)",
+   "relatedNotices": "P092",
+   "note": "필수 (C03)",
+   "selectable": false,
+   "aliases": []
+  },
+  {
+   "no": 15,
+   "category": "제품·해외규격 인증 조건",
+   "name": "G-PASS 인증 (2026.1 이후 취득)",
+   "label": "G-PASS 인증",
+   "relatedNotices": "P103",
+   "note": "필수 (C03)",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 16,
+   "category": "제품·해외규격 인증 조건",
+   "name": "통관·검역 또는 해외인증 건 (2026.1 이후)",
+   "label": "통관·검역 또는 해외인증 건 (2026.1 이후)",
+   "relatedNotices": "P145",
+   "note": "필수 (C04)",
+   "selectable": false,
+   "aliases": []
+  },
+  {
+   "no": 17,
+   "category": "제품·해외규격 인증 조건",
+   "name": "공고일 전 취득한 해외규격인증",
+   "label": "공고일 전 취득한 해외규격인증",
+   "relatedNotices": "P124",
+   "note": "제외 (C04)",
+   "selectable": false,
+   "aliases": []
+  },
+  {
+   "no": 18,
+   "category": "제품·해외규격 인증 조건",
+   "name": "같은 인증 타 기관 중복 지원",
+   "label": "같은 인증 타 기관 중복 지원",
+   "relatedNotices": "P034, P039, P124",
+   "note": "제외 (B06)",
+   "selectable": false,
+   "aliases": []
+  },
+  {
+   "no": 19,
+   "category": "가점 · 혁신형 인증",
+   "name": "이노비즈",
+   "label": "이노비즈",
+   "relatedNotices": "P037, P122, P125",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "이노비즈(기술혁신형 중소기업)",
+    "기술혁신형 중소기업",
+    "INNOBIZ"
+   ]
+  },
+  {
+   "no": 20,
+   "category": "가점 · 혁신형 인증",
+   "name": "메인비즈",
+   "label": "메인비즈",
+   "relatedNotices": "P037, P122, P125",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "메인비즈(경영혁신형 중소기업)",
+    "경영혁신형 중소기업",
+    "MAINBIZ"
+   ]
+  },
+  {
+   "no": 21,
+   "category": "가점 · 혁신형 인증",
+   "name": "벤처기업",
+   "label": "벤처기업",
+   "relatedNotices": "P037, P122, P125",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "벤처",
+    "벤처기업 확인",
+    "벤처기업확인기업"
+   ]
+  },
+  {
+   "no": 22,
+   "category": "가점 · 정책 대상 기업",
+   "name": "여성기업",
+   "label": "여성기업",
+   "relatedNotices": "P025, P031, P033, P037, P074~P076, P122, P125, P138",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 23,
+   "category": "가점 · 정책 대상 기업",
+   "name": "장애인기업",
+   "label": "장애인기업",
+   "relatedNotices": "P025, P031, P033, P037, P074~P076, P122, P125, P138",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 24,
+   "category": "가점 · 정책 대상 기업",
+   "name": "장애인 고용기업",
+   "label": "장애인 고용기업",
+   "relatedNotices": "P025, P031, P033, P037, P074~P076, P122, P125, P138",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 25,
+   "category": "가점 · 정책 대상 기업",
+   "name": "사회적기업",
+   "label": "사회적기업",
+   "relatedNotices": "P025, P031, P033, P037, P074~P076, P122, P125, P138",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 26,
+   "category": "가점 · 정책 대상 기업",
+   "name": "사회적 경제기업",
+   "label": "사회적 경제기업",
+   "relatedNotices": "P025, P031, P033, P037, P074~P076, P122, P125, P138",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 27,
+   "category": "가점 · 정책 대상 기업",
+   "name": "마을기업",
+   "label": "마을기업",
+   "relatedNotices": "P025, P031, P033, P037, P074~P076, P122, P125, P138",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 28,
+   "category": "가점 · 정책 대상 기업",
+   "name": "녹색기업",
+   "label": "녹색기업",
+   "relatedNotices": "P025, P031, P033, P037, P074~P076, P122, P125, P138",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 29,
+   "category": "가점 · 고용·가족",
+   "name": "가족친화인증기업",
+   "label": "가족친화인증기업",
+   "relatedNotices": "P025, P033, P037, P039, P043, P138",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "가족친화기업",
+    "가족친화인증"
+   ]
+  },
+  {
+   "no": 30,
+   "category": "가점 · 고용·가족",
+   "name": "고용우수기업",
+   "label": "고용우수기업",
+   "relatedNotices": "P025, P033, P037, P039, P043, P138",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 31,
+   "category": "가점 · 고용·가족",
+   "name": "일자리(창출) 우수기업",
+   "label": "일자리(창출) 우수기업",
+   "relatedNotices": "P025, P033, P037, P039, P043, P138",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "일자리 창출 우수기업",
+    "일자리우수기업"
+   ]
+  },
+  {
+   "no": 32,
+   "category": "가점 · 고용·가족",
+   "name": "고용창출우수기업",
+   "label": "고용창출우수기업",
+   "relatedNotices": "P025, P033, P037, P039, P043, P138",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 33,
+   "category": "가점 · 고용·가족",
+   "name": "청년친화 강소기업",
+   "label": "청년친화 강소기업",
+   "relatedNotices": "P025, P033, P037, P039, P043, P138",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 34,
+   "category": "가점 · 고용·가족",
+   "name": "경남형 청년친화기업",
+   "label": "경남형 청년친화기업",
+   "relatedNotices": "P025, P033, P037, P039, P043, P138",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 35,
+   "category": "가점 · 고용·가족",
+   "name": "경기도 여성고용우수기업",
+   "label": "경기도 여성고용우수기업",
+   "relatedNotices": "P025, P033, P037, P039, P043, P138",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 36,
+   "category": "가점 · 고용·가족",
+   "name": "성남시 (청년) 고용우수기업",
+   "label": "성남시 (청년) 고용우수기업",
+   "relatedNotices": "P025, P033, P037, P039, P043, P138",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 37,
+   "category": "가점 · 강소·우수기업 지정",
+   "name": "글로벌강소기업 1,000+",
+   "label": "글로벌강소기업 1,000+",
+   "relatedNotices": "P025, P033, P039, P043, P074~P076, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "글로벌강소기업",
+    "글로벌 강소기업 1,000+"
+   ]
+  },
+  {
+   "no": 38,
+   "category": "가점 · 강소·우수기업 지정",
+   "name": "소부장 강소기업",
+   "label": "소부장 강소기업",
+   "relatedNotices": "P025, P033, P039, P043, P074~P076, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "소재·부품·장비 강소기업",
+    "소부장강소기업"
+   ]
+  },
+  {
+   "no": 39,
+   "category": "가점 · 강소·우수기업 지정",
+   "name": "지역스타기업",
+   "label": "지역스타기업",
+   "relatedNotices": "P025, P033, P039, P043, P074~P076, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 40,
+   "category": "가점 · 강소·우수기업 지정",
+   "name": "모범장수기업",
+   "label": "모범장수기업",
+   "relatedNotices": "P025, P033, P039, P043, P074~P076, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 41,
+   "category": "가점 · 강소·우수기업 지정",
+   "name": "지역 대표 중견기업",
+   "label": "지역 대표 중견기업",
+   "relatedNotices": "P025, P033, P039, P043, P074~P076, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 42,
+   "category": "가점 · 강소·우수기업 지정",
+   "name": "김해형 강소기업",
+   "label": "김해형 강소기업",
+   "relatedNotices": "P025, P033, P039, P043, P074~P076, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 43,
+   "category": "가점 · 강소·우수기업 지정",
+   "name": "샛별기업",
+   "label": "샛별기업",
+   "relatedNotices": "P025, P033, P039, P043, P074~P076, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 44,
+   "category": "가점 · 강소·우수기업 지정",
+   "name": "유망중소기업 (대전시·중기청)",
+   "label": "유망중소기업 (대전시·중기청)",
+   "relatedNotices": "P025, P033, P039, P043, P074~P076, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 45,
+   "category": "가점 · 강소·우수기업 지정",
+   "name": "수출유망중소기업",
+   "label": "수출유망중소기업",
+   "relatedNotices": "P025, P033, P039, P043, P074~P076, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "수출유망기업"
+   ]
+  },
+  {
+   "no": 46,
+   "category": "가점 · 강소·우수기업 지정",
+   "name": "용인시 우수기업",
+   "label": "용인시 우수기업",
+   "relatedNotices": "P025, P033, P039, P043, P074~P076, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 47,
+   "category": "가점 · 지자체 인증",
+   "name": "하이서울인증기업",
+   "label": "하이서울인증기업",
+   "relatedNotices": "P092",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 48,
+   "category": "가점 · 지자체 인증",
+   "name": "대구시 스타기업·프리스타기업·3030기업·RIS·고용친화기업",
+   "label": "대구시 스타기업·프리스타기업·3030기업·RIS·고용친화기업",
+   "relatedNotices": "P073",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 49,
+   "category": "가점 · 지자체 인증",
+   "name": "실라리안",
+   "label": "실라리안",
+   "relatedNotices": "P061",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 50,
+   "category": "가점 · 지자체 인증",
+   "name": "경북PRIDE",
+   "label": "경북PRIDE기업",
+   "relatedNotices": "P061",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "경북PRIDE",
+    "경북 프라이드",
+    "프라이드기업"
+   ]
+  },
+  {
+   "no": 51,
+   "category": "가점 · 지자체 인증",
+   "name": "김제시 청년기업",
+   "label": "김제시 청년기업",
+   "relatedNotices": "P125",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 52,
+   "category": "가점 · 제품·기술 인증",
+   "name": "ISO",
+   "label": "ISO",
+   "relatedNotices": "P005, P025, P037, P039, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "ISO 인증",
+    "ISO9001",
+    "ISO 9001",
+    "ISO14001",
+    "ISO 14001"
+   ]
+  },
+  {
+   "no": 53,
+   "category": "가점 · 제품·기술 인증",
+   "name": "KS",
+   "label": "KS",
+   "relatedNotices": "P005, P025, P037, P039, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "KS 인증",
+    "KS인증"
+   ]
+  },
+  {
+   "no": 54,
+   "category": "가점 · 제품·기술 인증",
+   "name": "CE",
+   "label": "CE",
+   "relatedNotices": "P005, P025, P037, P039, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "CE 인증",
+    "CE인증"
+   ]
+  },
+  {
+   "no": 55,
+   "category": "가점 · 제품·기술 인증",
+   "name": "HACCP",
+   "label": "HACCP",
+   "relatedNotices": "P005, P025, P037, P039, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "HACCP 인증",
+    "해썹"
+   ]
+  },
+  {
+   "no": 56,
+   "category": "가점 · 제품·기술 인증",
+   "name": "NET(신기술)",
+   "label": "NET(신기술)",
+   "relatedNotices": "P005, P025, P037, P039, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "NET",
+    "신기술 인증",
+    "신기술(NET)"
+   ]
+  },
+  {
+   "no": 57,
+   "category": "가점 · 제품·기술 인증",
+   "name": "NEP(신제품)",
+   "label": "NEP(신제품)",
+   "relatedNotices": "P005, P025, P037, P039, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "NEP",
+    "신제품 인증",
+    "신제품(NEP)"
+   ]
+  },
+  {
+   "no": 58,
+   "category": "가점 · 제품·기술 인증",
+   "name": "세계일류상품인증",
+   "label": "세계일류상품인증",
+   "relatedNotices": "P005, P025, P037, P039, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "세계일류상품"
+   ]
+  },
+  {
+   "no": 59,
+   "category": "가점 · 제품·기술 인증",
+   "name": "중기부 지정 혁신제품",
+   "label": "중기부 지정 혁신제품",
+   "relatedNotices": "P005, P025, P037, P039, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "혁신제품",
+    "혁신제품 지정"
+   ]
+  },
+  {
+   "no": 60,
+   "category": "가점 · 제품·기술 인증",
+   "name": "K-수출전략품목 지정",
+   "label": "K-수출전략품목 지정",
+   "relatedNotices": "P005, P025, P037, P039, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 61,
+   "category": "가점 · 제품·기술 인증",
+   "name": "CES 혁신상",
+   "label": "CES 혁신상",
+   "relatedNotices": "P005, P025, P037, P039, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "CES 혁신상 수상"
+   ]
+  },
+  {
+   "no": 62,
+   "category": "가점 · 제품·기술 인증",
+   "name": "예비·아기유니콘",
+   "label": "예비·아기유니콘",
+   "relatedNotices": "P005, P025, P037, P039, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 63,
+   "category": "가점 · 제품·기술 인증",
+   "name": "초격차 스타트업",
+   "label": "초격차 스타트업",
+   "relatedNotices": "P005, P025, P037, P039, P122",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 64,
+   "category": "가점 · 해외규격·의료기기 인증",
+   "name": "해외규격·품질인증",
+   "label": "해외규격·품질인증",
+   "relatedNotices": "P004, P018, P019, P034, P064, P138, P146",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "해외규격인증",
+    "해외인증",
+    "품질인증",
+    "해외규격 인증"
+   ]
+  },
+  {
+   "no": 65,
+   "category": "가점 · 해외규격·의료기기 인증",
+   "name": "의료기기 국내외 인증",
+   "label": "의료기기 국내외 인증",
+   "relatedNotices": "P004, P018, P019, P034, P064, P138, P146",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "의료기기 인증"
+   ]
+  },
+  {
+   "no": 66,
+   "category": "가점 · 수출 관련 지정·수상",
+   "name": "QC지정기업",
+   "label": "QC지정기업",
+   "relatedNotices": "P039, P074~P076",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 67,
+   "category": "가점 · 수출 관련 지정·수상",
+   "name": "농식품가공수출전문업체",
+   "label": "농식품가공수출전문업체",
+   "relatedNotices": "P039, P074~P076",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 68,
+   "category": "가점 · 수출 관련 지정·수상",
+   "name": "수출의 탑",
+   "label": "수출의 탑",
+   "relatedNotices": "P039, P074~P076",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "수출의탑"
+   ]
+  },
+  {
+   "no": 69,
+   "category": "가점 · 수출 관련 지정·수상",
+   "name": "매출의 탑",
+   "label": "매출의 탑",
+   "relatedNotices": "P039, P074~P076",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": [
+    "매출의탑"
+   ]
+  },
+  {
+   "no": 70,
+   "category": "가점 · 선정 이력 (인증 유사)",
+   "name": "브랜드 소상공인 TOPS 2단계",
+   "label": "브랜드 소상공인 TOPS 2단계",
+   "relatedNotices": "P006~P008",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 71,
+   "category": "가점 · 선정 이력 (인증 유사)",
+   "name": "수출유망기업 육성지원사업 참여 확정",
+   "label": "수출유망기업 육성지원사업 참여 확정",
+   "relatedNotices": "P092",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  },
+  {
+   "no": 72,
+   "category": "가점 · 선정 이력 (인증 유사)",
+   "name": "희망이음프로젝트 참여기업",
+   "label": "희망이음프로젝트 참여기업",
+   "relatedNotices": "P039",
+   "note": "가점·우대",
+   "selectable": true,
+   "aliases": []
+  }
+ ],
+ "noticeItems": [
+  {
+   "rowId": "P002-R02",
+   "programId": "P002",
+   "kind": "condition",
+   "ruleKind": "필수",
+   "item": "미국 수출 필수 인증 완료 (인증 미보유 시 지원 불가)",
+   "effect": "C03 보유 자료·역량",
+   "evidence": "① 미국 수출 필수 인증 완료 (인증 미보유 기업 지원불가)",
+   "page": 1,
+   "reviewStatus": null,
+   "certNos": [
+    11
+   ]
+  },
+  {
+   "rowId": "P005-B01",
+   "programId": "P005",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "중소벤처기업부 지정 혁신제품 보유기업",
+   "effect": "선정평가 우대",
+   "evidence": "※ 우대사항 : ①(선정평가 우대) 중소벤처기업부 지정 혁신제품 보유기업",
+   "page": 4,
+   "reviewStatus": "확인",
+   "certNos": [
+    59
+   ]
+  },
+  {
+   "rowId": "P006-B03",
+   "programId": "P006",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "브랜드 소상공인 육성 사업(TOPS) 2단계 선정 ('25~'26년)",
+   "effect": "가점 5점 (가점 합계 최대 5점)",
+   "evidence": "브랜드 소상공인 육성 사업(TOPS) 2단계",
+   "page": 6,
+   "reviewStatus": "확인",
+   "certNos": [
+    70
+   ]
+  },
+  {
+   "rowId": "P007-B04",
+   "programId": "P007",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "브랜드 소상공인 육성 사업(TOPS) 2단계 선정 ('25~'26년)",
+   "effect": "가점 5점 (가점 합계 최대 5점)",
+   "evidence": "브랜드 소상공인 육성 사업(TOPS) 2단계",
+   "page": 8,
+   "reviewStatus": "확인",
+   "certNos": [
+    70
+   ]
+  },
+  {
+   "rowId": "P014-R03",
+   "programId": "P014",
+   "kind": "required",
+   "ruleKind": "필수",
+   "item": "넥스트 유니콘 기업",
+   "effect": null,
+   "evidence": "➊ 넥스트 유니콘 기업",
+   "page": 2,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    1
+   ]
+  },
+  {
+   "rowId": "P018-B01",
+   "programId": "P018",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "의료기기 국내외 인증 보유 (국내외 의료기기 인증 20, 국내 또는 해외 18, 국내외 일반 인증 16, 국내만 15, 없음 10)",
+   "effect": "선정평가 정량 20점",
+   "evidence": "(20) 의료기기 국내외 인증 있음 (18) 의료기기 국내 또는 해외 인증 있음",
+   "page": 3,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    65
+   ]
+  },
+  {
+   "rowId": "P019-B01",
+   "programId": "P019",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "의료기기 국내외 인증 보유 (국내외 의료기기 인증 20, 국내 또는 해외 18, 국내외 일반 인증 16, 국내만 15, 없음 10)",
+   "effect": "선정평가 정량 20점",
+   "evidence": "(20) 의료기기 국내외 인증 있음 (18) 의료기기 국내 또는 해외 인증 있음",
+   "page": 3,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    65
+   ]
+  },
+  {
+   "rowId": "P025-B02",
+   "programId": "P025",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "장애인 고용기업, 사회적기업",
+   "effect": "가점 (배점 표기 없음)",
+   "evidence": "12 장애인 고용기업, 사회적기업 확인서, 인증서",
+   "page": 10,
+   "reviewStatus": "확인",
+   "certNos": [
+    24,
+    25
+   ]
+  },
+  {
+   "rowId": "P025-B04",
+   "programId": "P025",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "경기도 여성고용우수기업, 성남시 고용우수기업 (선정일로부터 3년)",
+   "effect": "가점 (배점 표기 없음)",
+   "evidence": "14 인증서",
+   "page": 10,
+   "reviewStatus": "확인",
+   "certNos": [
+    35,
+    36
+   ]
+  },
+  {
+   "rowId": "P025-B06",
+   "programId": "P025",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "NET(신기술)·NEP(신제품) 인증, 수출유망중소기업 등 기타 인증",
+   "effect": "가점 (배점 표기 없음)",
+   "evidence": "기타 인증서(NET(신기술)인증,",
+   "page": 10,
+   "reviewStatus": "추가",
+   "certNos": [
+    56,
+    57,
+    45
+   ]
+  },
+  {
+   "rowId": "P031-B01",
+   "programId": "P031",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "진흥원 입주기업, 여성기업, 용인시 우수기업 등",
+   "effect": "가점 (배점 표기 없음)",
+   "evidence": "- 기타 가점 관련 증빙서류 (진흥원 입주기업 계약서,",
+   "page": 6,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    22,
+    46
+   ]
+  },
+  {
+   "rowId": "P033-B02",
+   "programId": "P033",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "여성기업 (중소벤처기업부 여성기업 확인서)",
+   "effect": "가점 +1점 (가점 항목 중복 적용 안 함)",
+   "evidence": "여성기업 +1점",
+   "page": 4,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    22
+   ]
+  },
+  {
+   "rowId": "P033-B03",
+   "programId": "P033",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "용인시 우수기업 또는 일자리 창출 우수기업",
+   "effect": "가점 +1점 (가점 항목 중복 적용 안 함)",
+   "evidence": "용인시 우수기업 또는 일자리 창출 우수기업 +1점",
+   "page": 4,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    46,
+    31
+   ]
+  },
+  {
+   "rowId": "P034-B01",
+   "programId": "P034",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "지식재산권 등록증, 국내외 규격인증서, 각종 공공인증서, 카탈로그 등",
+   "effect": "가점 (배점 표기 없음)",
+   "evidence": "(지식재산권 등록증, 국내외 규격인증서, 각 1부 - -",
+   "page": 4,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    64
+   ]
+  },
+  {
+   "rowId": "P034-R06",
+   "programId": "P034",
+   "kind": "condition",
+   "ruleKind": "필수",
+   "item": "공고 마감일까지 해외규격인증을 이미 획득·갱신 완료 (2026년 내 발행)",
+   "effect": "C03 보유 자료·역량",
+   "evidence": "◦ 공고 마감일 내 기(旣) 획득 완료한 인증 지원(인증 건수 제한 없음)",
+   "page": 1,
+   "reviewStatus": null,
+   "certNos": [
+    12
+   ]
+  },
+  {
+   "rowId": "P034-R11",
+   "programId": "P034",
+   "kind": "condition",
+   "ruleKind": "제외",
+   "item": "같은 품목·같은 인증을 다른 기관·사업에서 수행 중(선정 포함)이거나 수혜",
+   "effect": "B06 같은 건 중복 수혜",
+   "evidence": "○ 동일 품목 및 인증을 타 기관 또는 타 사업으로 수행 중(선정 포함)이거나 수혜 받은 기업",
+   "page": 3,
+   "reviewStatus": null,
+   "certNos": [
+    18
+   ]
+  },
+  {
+   "rowId": "P037-B06",
+   "programId": "P037",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "이노비즈·메인비즈·벤처·가족친화·사회적기업·여성기업·장애인기업 등 인증",
+   "effect": "역량평가 5점",
+   "evidence": "① 이노비즈, 메인비즈",
+   "page": 4,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    19,
+    20,
+    21,
+    29,
+    25,
+    22,
+    23
+   ]
+  },
+  {
+   "rowId": "P038-B03",
+   "programId": "P038",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "특허·각종 인증서, 외국어 카탈로그, 외국어 홍보 동영상, 외국어 홈페이지 보유",
+   "effect": "가점 (배점 표기 없음)",
+   "evidence": "11 특허 및 각종 인증서 사본",
+   "page": 3,
+   "reviewStatus": "검수대기",
+   "certNos": []
+  },
+  {
+   "rowId": "P039-B01",
+   "programId": "P039",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "수출 유망기업 보유 (QC지정기업, 농식품가공수출전문업체, 글로벌강소기업 1,000+, 가족친화인증기업, 희망이음프로젝트 참여기업, 세계일류상품인증 중)",
+   "effect": "평가 반영 (배점 표기 없음)",
+   "evidence": "- 수출 유망기업 보유증명서",
+   "page": 3,
+   "reviewStatus": "확인",
+   "certNos": [
+    66,
+    67,
+    37,
+    29,
+    72,
+    58
+   ]
+  },
+  {
+   "rowId": "P039-B04",
+   "programId": "P039",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "도·중앙정부 지정 우수기업 (고용우수기업, 스타기업, 소부장강소기업, 모범장수기업, 청년친화 강소기업, 경남형 청년친화기업, 도 주관 수출 설문조사 응답기업)",
+   "effect": "평가 반영 (배점 표기 없음)",
+   "evidence": "- 도 및 중앙정부 지정 우수기업 사본(유효기간 내)",
+   "page": 3,
+   "reviewStatus": "확인",
+   "certNos": [
+    30,
+    39,
+    38,
+    40,
+    33,
+    34
+   ]
+  },
+  {
+   "rowId": "P039-R04",
+   "programId": "P039",
+   "kind": "condition",
+   "ruleKind": "필수",
+   "item": "2026년 1~12월 안에 대상 해외규격 인증(붙임3, 567개) 획득 완료 (신청일 기준)",
+   "effect": "C03 보유 자료·역량",
+   "evidence": "◦ 대 상: 2026년 내 해외인증 획득을 완료한 도내 중소기업",
+   "page": 1,
+   "reviewStatus": null,
+   "certNos": [
+    13
+   ]
+  },
+  {
+   "rowId": "P039-R05",
+   "programId": "P039",
+   "kind": "condition",
+   "ruleKind": "제외",
+   "item": "같은 해외인증 획득 건으로 다른 기관 지원을 받음",
+   "effect": "B06 같은 건 중복 수혜",
+   "evidence": "- 동일 해외인증 획득 건으로 타 기관으로부터 중복 지원 불가",
+   "page": 1,
+   "reviewStatus": null,
+   "certNos": [
+    18
+   ]
+  },
+  {
+   "rowId": "P043-B01",
+   "programId": "P043",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "중앙정부·경남·김해 지정 우수기업 (글로벌 강소기업 1,000+, 고용우수기업, 일자리 우수기업, 스타기업, 소부장 강소기업, 지역 대표 중견기업, 김해형 강소기업, 샛별기업 등)",
+   "effect": "심사 반영 (배점 표기 없음)",
+   "evidence": "- 중앙정부·경남·김해 지정 우수기업 인증서 사본",
+   "page": 2,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    37,
+    30,
+    31,
+    39,
+    38,
+    41,
+    42,
+    43
+   ]
+  },
+  {
+   "rowId": "P043-B02",
+   "programId": "P043",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "최근 3년 표창 (2023년 이후 지자체장 이상 기관표창, 수출의 탑, 무역인상 등)",
+   "effect": "심사 반영 (배점 표기 없음)",
+   "evidence": "- 최근 3년간 표창내역 사본",
+   "page": 2,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    68
+   ]
+  },
+  {
+   "rowId": "P056-R01",
+   "programId": "P056",
+   "kind": "company-type",
+   "ruleKind": "필수",
+   "item": "중소기업, 벤처기업",
+   "effect": null,
+   "evidence": "경북·구미지역 내에 소재(본사, 연구소, 공장, 지사 중 1)한 중소·벤처기업",
+   "page": 2,
+   "reviewStatus": null,
+   "certNos": [
+    10
+   ]
+  },
+  {
+   "rowId": "P057-R01",
+   "programId": "P057",
+   "kind": "required",
+   "ruleKind": "필수",
+   "item": "경북PRIDE기업",
+   "effect": null,
+   "evidence": "□ (지원대상) 경북PRIDE기업 102개사",
+   "page": 3,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    2
+   ]
+  },
+  {
+   "rowId": "P061-B03",
+   "programId": "P061",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "실라리안·경북PRIDE 등 인증 또는 특허 보유",
+   "effect": "우대 (배점 표기 없음)",
+   "evidence": "※ 우대사항 : 신규 지원 업체, 경수협 회원, 실라리안, 프라이드 등 인증·특허 보유 업체 등",
+   "page": 4,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    49,
+    50
+   ]
+  },
+  {
+   "rowId": "P064-B01",
+   "programId": "P064",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "해외 인증 보유 ([붙임2] 해외 인증 리스트)",
+   "effect": "평가 반영 (배점 표기 없음)",
+   "evidence": "□ (평가항목) 전년도 매출액, 수출액, 해외 인증 보유 여부 등",
+   "page": 4,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    64
+   ]
+  },
+  {
+   "rowId": "P070-R05",
+   "programId": "P070",
+   "kind": "required",
+   "ruleKind": "필수",
+   "item": "(pre)명품강소기업, 우수중소기업인, 일자리우수기업, 광주형일자리기업, 산업안전보건우수기업 (광주광역시)",
+   "effect": null,
+   "evidence": "※ (pre)명품강소기업, 우수중소기업인, 일자리우수기업, 광주형일자리기업, 산업안전보건우",
+   "page": 4,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "rowId": "P073-B01",
+   "programId": "P073",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "대구시 인증기업 (스타기업·프리스타기업·3030기업·RIS·고용친화기업)",
+   "effect": "정량 10점 (미해당 5점)",
+   "evidence": "* 시 인증기업 : 스타기업, 프리스타기업, 3030기업, RIS, 고용친화기업",
+   "page": 2,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    48
+   ]
+  },
+  {
+   "rowId": "P073-B04",
+   "programId": "P073",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "'25·'26 디옵스 혁신상 수상",
+   "effect": "우대가점 2점",
+   "evidence": "- ‘25, ‘26 디옵스 혁신상 수상기업 2",
+   "page": 3,
+   "reviewStatus": "검수대기",
+   "certNos": []
+  },
+  {
+   "rowId": "P074-B01",
+   "programId": "P074",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "수상·지정업체 (수출의 탑, 대전시·중기청 유망중소기업, 여성·장애인·녹색·사회적·마을기업, 매출의 탑, 대전시 고용우수기업 등, 최근 5년)",
+   "effect": "서류평가 반영 가능 (배점 표기 없음)",
+   "evidence": "② 수상·지정업체 인증서 *최근 5년 이내 인증 실적만 제출",
+   "page": 3,
+   "reviewStatus": "확인",
+   "certNos": [
+    68,
+    44,
+    22,
+    23,
+    28,
+    25,
+    27,
+    69,
+    30
+   ]
+  },
+  {
+   "rowId": "P075-B01",
+   "programId": "P075",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "수상·지정업체 (수출의 탑, 대전시·중기청 유망중소기업, 여성·장애인·녹색·사회적·마을기업, 매출의 탑, 대전시 고용우수기업 등, 최근 5년)",
+   "effect": "서류평가 반영 가능 (배점 표기 없음)",
+   "evidence": "② 수상·지정업체 인증서 *최근 5년 이내 인증 실적만 제출",
+   "page": 3,
+   "reviewStatus": "확인",
+   "certNos": [
+    68,
+    44,
+    22,
+    23,
+    28,
+    25,
+    27,
+    69,
+    30
+   ]
+  },
+  {
+   "rowId": "P076-B01",
+   "programId": "P076",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "수상·지정업체 (수출의 탑, 대전시·중기청 유망중소기업, 여성·장애인·녹색·사회적·마을기업, 매출의 탑, 대전시 고용우수기업 등, 최근 5년)",
+   "effect": "서류평가 반영 가능 (배점 표기 없음)",
+   "evidence": "② 수상·지정업체 인증서 *최근 5년 이내 인증 실적만 제출",
+   "page": 3,
+   "reviewStatus": "확인",
+   "certNos": [
+    68,
+    44,
+    22,
+    23,
+    28,
+    25,
+    27,
+    69,
+    30
+   ]
+  },
+  {
+   "rowId": "P092-B01",
+   "programId": "P092",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "2026년 수출유망기업 육성지원사업 참여 확정",
+   "effect": "가산점 +1점 (가산점 합계 최대 3점)",
+   "evidence": "1. 수출유망기업 육성지원사업 마케팅본부 (글로벌마케팅팀) 1",
+   "page": 3,
+   "reviewStatus": "확인",
+   "certNos": [
+    71
+   ]
+  },
+  {
+   "rowId": "P092-B03",
+   "programId": "P092",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "하이서울인증기업 (2026년 참여 확정)",
+   "effect": "가산점 +1점 (가산점 합계 최대 3점)",
+   "evidence": "3. 하이서울인증기업 마케팅본부 (하이서울기업팀) 1",
+   "page": 3,
+   "reviewStatus": "확인",
+   "certNos": [
+    47
+   ]
+  },
+  {
+   "rowId": "P092-R05",
+   "programId": "P092",
+   "kind": "condition",
+   "ruleKind": "필수",
+   "item": "일본 즉시 판매 가능한 필수 인증·수입 체계 보유 (현지 제조판매업자 통한 수입·출하, 외국 제조업자 등록, 일본어 라벨, 의약부외품은 PMDA 승인)",
+   "effect": "C03 보유 자료·역량",
+   "evidence": "일본 진출 시 즉시 판매가 가능한 필수 인증을 보유한 브랜드",
+   "page": 1,
+   "reviewStatus": null,
+   "certNos": [
+    14
+   ]
+  },
+  {
+   "rowId": "P103-R04",
+   "programId": "P103",
+   "kind": "condition",
+   "ruleKind": "필수",
+   "item": "2026. 1월 이후 G-PASS 인증 취득 (주생산품 관련)",
+   "effect": "C03 보유 자료·역량",
+   "evidence": "※ 2026. 1월 이후 취득된 인증에 한하여 지원 가능",
+   "page": 1,
+   "reviewStatus": null,
+   "certNos": [
+    15
+   ]
+  },
+  {
+   "rowId": "P120-R01",
+   "programId": "P120",
+   "kind": "required",
+   "ruleKind": "필수",
+   "item": "전북 글로벌 IP스타기업",
+   "effect": null,
+   "evidence": "1. 지원대상 : 전북 글로벌 IP스타기업",
+   "page": 1,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    8
+   ]
+  },
+  {
+   "rowId": "P121-R01",
+   "programId": "P121",
+   "kind": "required",
+   "ruleKind": "필수",
+   "item": "전북 글로벌 IP스타기업",
+   "effect": null,
+   "evidence": "1. 지원대상 : 전북 글로벌 IP스타기업",
+   "page": 1,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    8
+   ]
+  },
+  {
+   "rowId": "P122-B01",
+   "programId": "P122",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "혁신형 중소기업 (이노비즈·메인비즈·벤처기업)",
+   "effect": "가점 1점 (가점 합계 최대 5점)",
+   "evidence": "* 이노비즈, 메인비즈, 벤처기업",
+   "page": 11,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    19,
+    20,
+    21
+   ]
+  },
+  {
+   "rowId": "P122-B02",
+   "programId": "P122",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "여성기업, 장애인기업",
+   "effect": "가점 1점",
+   "evidence": "ㅇ 여성기업, 장애인기업 1점",
+   "page": 11,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    22,
+    23
+   ]
+  },
+  {
+   "rowId": "P122-B03",
+   "programId": "P122",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "혁신 기술 보유기업 (최근 3년 CES 혁신상, 예비·아기유니콘, 초격차 스타트업 등)",
+   "effect": "가점 1점",
+   "evidence": "* 최근 3년 이내 CES (최고)혁신상 수상기업, 예비·아기 유",
+   "page": 11,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    61,
+    62,
+    63
+   ]
+  },
+  {
+   "rowId": "P122-B04",
+   "programId": "P122",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "우수 중소기업 (글로벌강소기업 1,000+ 지정, 지역스타기업, K-수출전략품목 지정 등)",
+   "effect": "가점 최대 2점",
+   "evidence": "최대 5점까지 인정 ㅇ 우수 중소기업 (최대 2점)",
+   "page": 11,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    37,
+    39,
+    60
+   ]
+  },
+  {
+   "rowId": "P124-R07",
+   "programId": "P124",
+   "kind": "condition",
+   "ruleKind": "제외",
+   "item": "공고일 이전에 취득한 해외규격인증",
+   "effect": "C04 대상 거래·비용 요건",
+   "evidence": "○ 공고일 이전 해외규격인증을 취득한 경우",
+   "page": 2,
+   "reviewStatus": null,
+   "certNos": [
+    17
+   ]
+  },
+  {
+   "rowId": "P124-R08",
+   "programId": "P124",
+   "kind": "condition",
+   "ruleKind": "제외",
+   "item": "같은 해외규격인증을 타 기관에서 지원받음",
+   "effect": "B06 같은 건 중복 수혜",
+   "evidence": "○ 동일 해외규격인증을 타 기관에서 지원받은 경우",
+   "page": 2,
+   "reviewStatus": null,
+   "certNos": [
+    18
+   ]
+  },
+  {
+   "rowId": "P125-B01",
+   "programId": "P125",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "여성기업, 장애인기업, 사회적기업, 벤처기업, 김제시 청년기업 인증 (확인서 제출 시)",
+   "effect": "선정평가 가점 (배점 표기 없음)",
+   "evidence": "김제시 청년기업 인증서",
+   "page": 7,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    22,
+    23,
+    25,
+    21,
+    51
+   ]
+  },
+  {
+   "rowId": "P138-B03",
+   "programId": "P138",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "참가품목의 품질·해외규격인증 보유",
+   "effect": "정량 최대 20점 (2건 이상 20, 1건 10)",
+   "evidence": "정량 준비도 품질 및 품질 및 해외규격인증 보유 2건 이상 20",
+   "page": 5,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    64
+   ]
+  },
+  {
+   "rowId": "P138-B07",
+   "programId": "P138",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "여성기업, 장애인기업, 고용창출우수기업, 사회적 경제기업",
+   "effect": "정책우대 가점 각 2.5점 (최대 10점)",
+   "evidence": "여성기업(유효기간 내 인정) 2.5",
+   "page": 5,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    22,
+    23,
+    32,
+    26
+   ]
+  },
+  {
+   "rowId": "P142-R01",
+   "programId": "P142",
+   "kind": "required",
+   "ruleKind": "필수",
+   "item": "글로벌 IP스타기업 (충북지식재산센터)",
+   "effect": null,
+   "evidence": "지원대상 : 글로벌 IP스타기업 육성",
+   "page": 1,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    9
+   ]
+  },
+  {
+   "rowId": "P143-R01",
+   "programId": "P143",
+   "kind": "required",
+   "ruleKind": "필수",
+   "item": "글로벌 IP스타기업 (충북지식재산센터)",
+   "effect": null,
+   "evidence": "지원대상 : 글로벌 IP스타기업 육성",
+   "page": 1,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    9
+   ]
+  },
+  {
+   "rowId": "P144-R01",
+   "programId": "P144",
+   "kind": "required",
+   "ruleKind": "필수",
+   "item": "글로벌 IP스타기업 (충북지식재산센터)",
+   "effect": null,
+   "evidence": "지원대상 : 글로벌 IP스타기업",
+   "page": 1,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    9
+   ]
+  },
+  {
+   "rowId": "P145-R04",
+   "programId": "P145",
+   "kind": "condition",
+   "ruleKind": "필수",
+   "item": "2026년 1월 이후 수행한 통관·검역 또는 해외인증 건 보유",
+   "effect": "C04 대상 거래·비용 요건",
+   "evidence": "❍ 지원기간: 2026년 1월 이후부터 수행한 건 신청",
+   "page": 1,
+   "reviewStatus": null,
+   "certNos": [
+    16
+   ]
+  },
+  {
+   "rowId": "P146-B01",
+   "programId": "P146",
+   "kind": "bonus",
+   "ruleKind": null,
+   "item": "해외규격인증·지재권, 기타 정부지정 우수기업 등 (유효기간 내 서류)",
+   "effect": "가점 (배점 표기 없음)",
+   "evidence": "※ 해외규격인증 및 지재권, 기타 정부지정 우수기업 등의 가점 서류의 유효기간이 지난 경우 가점 항목에서 배제되오니",
+   "page": 1,
+   "reviewStatus": "검수대기",
+   "certNos": [
+    64
+   ]
+  }
+ ]
+}

@@ -44,15 +44,15 @@ describe('재무제표 금액 입력', () => {
   })
 })
 
-describe('적합도 요소 (가점 삭제 · 2026-12-04 제품·사업 내용 유사도 삭제)', () => {
-  it('3개 요소가 각각 1/3이고 가점·제품·사업 내용 유사도는 계산하지 않는다', async () => {
+describe('적합도 요소 (가점 삭제 · 2026-12-04 제품·사업 내용 유사도 삭제 · 기업 인증 추가)', () => {
+  it('관심 분야·수출단계·재무 각 30%, 기업 인증 10%이고 제품·사업 내용 유사도는 계산하지 않는다', async () => {
     const { FIT_V1_WEIGHTS, FIT_V1_VERSION } = await import('@/constants/fitV1')
-    expect(FIT_V1_WEIGHTS).toEqual({ interest: 1 / 3, stage: 1 / 3, finance: 1 / 3 })
-    expect(FIT_V1_VERSION).toBe('fit-v1.1')
+    expect(FIT_V1_WEIGHTS).toEqual({ interest: 0.3, stage: 0.3, finance: 0.3, certification: 0.1 })
+    expect(FIT_V1_VERSION).toBe('fit-v1.2')
     const program = draftProgram({ id: 'F2', supportCategories: ['C13'], title: '식품 수출기업 물류비 지원', bonusItems: [] })
     const profile = createTestAccountProfile()
     const keys = computeFitV1Factors(profile, program, { diagnosis: diagnoseExportStage(profile), asOf: '2026-10-20' }).map((f) => f.key)
-    expect(keys).toEqual(['interest', 'stage', 'finance'])
+    expect(keys).toEqual(['interest', 'stage', 'finance', 'certification'])
   })
 
   it('점수는 계산된 요소의 비중으로 다시 나눈 평균이다', () => {
@@ -62,6 +62,6 @@ describe('적합도 요소 (가점 삭제 · 2026-12-04 제품·사업 내용 �
     const used = fit.factors.filter((f) => f.value !== null)
     const expected = Math.round((used.reduce((s, f) => s + f.weight * f.value!, 0) / used.reduce((s, f) => s + f.weight, 0)) * 100)
     expect(fit.score).toBe(expected)
-    expect(fit.criteriaVersion).toBe('fit-v1.1')
+    expect(fit.criteriaVersion).toBe('fit-v1.2')
   })
 })

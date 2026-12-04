@@ -11,7 +11,6 @@ import type {
   ProfileStepId,
 } from '@/types/profile'
 import {
-  CERTIFICATION_OPTIONS,
   COMPANY_SIZE_OPTIONS,
   COMPANY_TYPE_OPTIONS,
   HOLDING_STATUS_OPTIONS,
@@ -22,6 +21,7 @@ import {
   REGION_OPTIONS,
 } from '@/constants/options'
 import { siteNow } from '@/lib/siteClock'
+import { normalizeCertificationList } from '@/lib/certifications'
 
 /** ⑦ 재무·신청 전 확인은 선택 단계다 (REVISION_05 §3). 필수 항목이 없어 입력 상태 판정에 영향을 주지 않는다 */
 export const PROFILE_STEP_IDS: ProfileStepId[] = [1, 2, 3, 4, 5, 6, 7]
@@ -102,9 +102,10 @@ export const FIELD_STEP: Record<ProfileField, ProfileStepId> = {
   productName: 4,
   hsCodeStatus: 4,
   hsCode: 4,
-  certificationStatus: 5,
-  certifications: 5,
-  certificationOther: 5,
+  // 기업 인증은 ⑦ 신청 전 확인 단계에서 입력한다 (2026-12-04, 적합도 기업 인증 요소)
+  certificationStatus: 7,
+  certifications: 7,
+  certificationOther: 7,
   ipStatus: 5,
   ipTypes: 5,
   ipOther: 5,
@@ -263,13 +264,6 @@ export function validateStep(
       break
     }
     case 5: {
-      if (
-        p.certificationStatus === 'has' &&
-        p.certifications.length === 0 &&
-        p.certificationOther === null
-      ) {
-        errors.certifications = '보유한 인증을 하나 이상 선택하거나 직접 입력해 주세요.'
-      }
       if (p.ipStatus === 'has' && p.ipTypes.length === 0 && p.ipOther === null) {
         errors.ipTypes = '보유한 지식재산권을 하나 이상 선택하거나 직접 입력해 주세요.'
       }
@@ -278,6 +272,16 @@ export function validateStep(
     case 6: {
       if (p.interestAreas.length === 0 && !p.interestUnsure) {
         errors.interestAreas = '관심 분야를 하나 이상 고르거나 "잘 모르겠어요"를 선택해 주세요.'
+      }
+      break
+    }
+    case 7: {
+      if (
+        p.certificationStatus === 'has' &&
+        p.certifications.length === 0 &&
+        p.certificationOther === null
+      ) {
+        errors.certifications = '보유한 인증을 하나 이상 검색해 고르거나 직접 입력해 주세요.'
       }
       break
     }
@@ -394,7 +398,6 @@ const OPTION_VALUES = {
   hsStatus: new Set<string>(HS_STATUS_OPTIONS.map((o) => o.value)),
   holding: new Set<string>(HOLDING_STATUS_OPTIONS.map((o) => o.value)),
   interest: new Set<string>(INTEREST_AREA_OPTIONS.map((o) => o.value)),
-  certification: new Set<string>(CERTIFICATION_OPTIONS.map((o) => o.value)),
   ip: new Set<string>(IP_OPTIONS.map((o) => o.value)),
 }
 
@@ -470,8 +473,12 @@ export function deserializeProfile(raw: string | null): { profile: CompanyProfil
     hsCodeStatus: pickEnum(s.hsCodeStatus, OPTION_VALUES.hsStatus),
     hsCode: pickString(s.hsCode),
     certificationStatus: pickEnum(s.certificationStatus, OPTION_VALUES.holding),
-    certifications: pickStringArray(s.certifications, OPTION_VALUES.certification),
-    certificationOther: pickString(s.certificationOther),
+    // 인증은 이름으로 저장한다 (목록 이름 또는 직접 입력). 예전 선택지 코드·'직접 입력' 칸 값은 이름 목록으로 옮긴다
+    certifications: normalizeCertificationList([
+      ...pickStringArray(s.certifications),
+      ...(pickString(s.certificationOther) ?? '').split(/[,/]/),
+    ]),
+    certificationOther: null,
     ipStatus: pickEnum(s.ipStatus, OPTION_VALUES.holding),
     ipTypes: pickStringArray(s.ipTypes, OPTION_VALUES.ip),
     ipOther: pickString(s.ipOther),

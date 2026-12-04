@@ -9,6 +9,7 @@ import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import {
   IconArrowLeft,
   IconBookmark,
+  IconCertificate,
   IconChecklist,
   IconCircleCheck,
   IconCircleX,
@@ -34,6 +35,7 @@ import DisabledReason from '@/components/common/DisabledReason.vue'
 import EligibilityBadge from '@/components/programs/EligibilityBadge.vue'
 import EligibilityTabPanel from '@/components/programs/EligibilityTabPanel.vue'
 import FitBreakdownTable from '@/components/programs/FitBreakdownTable.vue'
+import NoticeCertifications from '@/components/programs/NoticeCertifications.vue'
 import CategoryChips from '@/components/programs/CategoryChips.vue'
 import DocumentChecklist from '@/components/programs/DocumentChecklist.vue'
 import OpportunityCostGrid from '@/components/programs/OpportunityCostGrid.vue'
@@ -154,6 +156,7 @@ const SECTIONS = [
   { id: 'section-summary', label: '공고 요약' },
   { id: 'section-support', label: '지원 내용' },
   { id: 'section-eligibility', label: '신청 자격' },
+  { id: 'section-certifications', label: '기업 인증' },
   { id: 'section-fit', label: '적합도' },
   { id: 'section-preparation', label: '신청 준비' },
   { id: 'section-cost', label: '기회비용' },
@@ -374,6 +377,16 @@ function clearSelfChecks() {
           <li><StatusBadge label="미충족" tone="danger" :icon="IconCircleX" size="sm" /> 입력한 기업정보가 조건에 맞지 않음</li>
           <li><StatusBadge label="확인 필요" tone="warning" :icon="IconHelpCircle" size="sm" /> 정보가 없거나 자동으로 판정할 수 없어 원문 확인 필요</li>
         </ul>
+      </SectionCard>
+
+      <!-- 3-1. 기업 인증 요소 (필수 자격·인증 조건·가점, 2026-12-04) -->
+      <SectionCard
+        id="section-certifications"
+        title="기업 인증 요소"
+        heading-id="section-certifications-title"
+        :icon="IconCertificate"
+      >
+        <NoticeCertifications :program="p" />
       </SectionCard>
 
       <!-- 4. 얼마나 잘 맞나요? -->

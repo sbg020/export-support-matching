@@ -99,3 +99,51 @@ class IngestRecord(models.Model):
     pages = models.JSONField(default=list)  # 쪽별 텍스트
     program_id = models.CharField(max_length=40, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Certification(models.Model):
+    """기업 인증·지정 목록 (EC_기업인증요소_목록.xlsx '전체 인증 목록' 시트 한 행).
+
+    label은 화면에 보여 주고 기업 프로필에 저장하는 이름이다. 같은 인증이 두 행에 있으면(벤처기업, 경북PRIDE) label이 같다.
+    selectable=False는 인증 이름이 아니라 공고의 인증 조건 설명이라 검색 목록에 넣지 않는 행이다.
+    """
+
+    no = models.IntegerField(primary_key=True)
+    category = models.CharField(max_length=60)
+    name = models.CharField(max_length=120)
+    label = models.CharField(max_length=120, db_index=True)
+    related_notices = models.CharField(max_length=200, blank=True, default="")
+    note = models.CharField(max_length=200, blank=True, default="")
+    selectable = models.BooleanField(default=True)
+    aliases = models.JSONField(default=list)
+
+    class Meta:
+        ordering = ["no"]
+
+
+class NoticeCertification(models.Model):
+    """공고의 인증 관련 항목 (같은 엑셀 1~4 시트 한 행: 필수 자격·기업 유형·제품·해외규격 인증 조건·가점).
+
+    cert_nos는 이 항목에 들어 있는 인증 목록 번호(Certification.no)다. 가점 항목 글은 여러 인증을 묶어 적었기 때문에
+    import_certifications 명령의 행별 대응표로 정한다 (자동 매칭 아님).
+    """
+
+    class Kind(models.TextChoices):
+        REQUIRED = "required", "필수 자격"
+        COMPANY_TYPE = "company-type", "기업 유형"
+        CONDITION = "condition", "제품·해외규격 인증 조건"
+        BONUS = "bonus", "가점·우대"
+
+    row_id = models.CharField(max_length=40, unique=True)  # 조건ID(P014-R03) 또는 가점ID(P122-B01)
+    program_id = models.CharField(max_length=40, db_index=True)  # 엑셀의 공고ID (P057은 세부사업 P057-01·02 모두)
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    rule_kind = models.CharField(max_length=8, blank=True, default="")  # 필수 | 제외 (가점은 빈칸)
+    item = models.TextField()
+    effect = models.TextField(blank=True, default="")
+    evidence = models.TextField(blank=True, default="")
+    page = models.IntegerField(null=True, blank=True)
+    review_status = models.CharField(max_length=20, blank=True, default="")
+    cert_nos = models.JSONField(default=list)
+
+    class Meta:
+        ordering = ["program_id", "row_id"]

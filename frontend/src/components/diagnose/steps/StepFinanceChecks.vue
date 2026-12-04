@@ -4,6 +4,7 @@
  * - 재무제표 금액은 ② 기업 규모 단계로 옮겼다 (FinanceAmountsFields.vue).
  * - 신청 전 확인: 공통 결격 사유 6개(B01·B02·B03·B04·B05·B08)에 해당 없음 / 해당 / 모르겠음으로 답한다.
  * - 수출 의향·참여 조건 수용(B09)과 준비 상태(자부담 납부 가능)
+ * - 기업 인증 (2026-12-04): 보유 여부 + 인증 목록 검색(자동완성)·직접 입력. 적합도의 기업 인증 요소(10%)에 쓴다
  */
 import { computed } from 'vue'
 import { useProfileForm } from '@/composables/useProfileForm'
@@ -11,9 +12,23 @@ import { PRE_APPLY_QUESTIONS } from '@/constants/preApply'
 import type { PreApplyAnswer, PreApplyCode } from '@/types/profile'
 import FormFieldset from '@/components/form/FormFieldset.vue'
 import ChoiceCards from '@/components/form/ChoiceCards.vue'
+import CertificationSearchInput from '@/components/form/CertificationSearchInput.vue'
+import { HOLDING_STATUS_OPTIONS } from '@/constants/options'
 import { siteNow } from '@/lib/siteClock'
 
-const { profile, fieldId } = useProfileForm()
+const { profile, errors, fieldId } = useProfileForm()
+
+/** '보유하지 않아요'로 바꾸면 고른 인증을 비운다 (보유하지 않음과 미입력을 구분) */
+const certificationStatus = computed({
+  get: () => profile.value.certificationStatus,
+  set: (value) => {
+    profile.value.certificationStatus = value
+    if (value !== 'has') {
+      profile.value.certifications = []
+      profile.value.certificationOther = null
+    }
+  },
+})
 
 
 const ANSWER_OPTIONS: { value: PreApplyAnswer; label: string }[] = [
@@ -52,6 +67,34 @@ const answerModels = Object.fromEntries(PRE_APPLY_QUESTIONS.map((q) => [q.code, 
 
 <template>
   <div class="step-fields">
+    <FormFieldset
+      :id="fieldId('certificationStatus')"
+      legend="기업 인증"
+      optional
+      hint="벤처기업·이노비즈·여성기업·HACCP처럼 기업이나 제품이 받은 인증·지정을 입력합니다. 공고의 가점 인증 중 보유한 비율이 적합도(비중 10%)에 반영됩니다."
+    >
+      <ChoiceCards
+        v-model="certificationStatus"
+        :name="fieldId('certificationStatus-choice')"
+        :options="HOLDING_STATUS_OPTIONS"
+        :describedby="fieldId('certificationStatus-hint')"
+        clearable
+      />
+      <div v-if="profile.certificationStatus === 'has'" class="cert-field">
+        <label :for="fieldId('certifications')" class="form-label">보유 인증</label>
+        <CertificationSearchInput
+          :id="fieldId('certifications')"
+          v-model="profile.certifications"
+          :invalid="Boolean(errors.certifications)"
+          :describedby="[fieldId('certifications-hint'), errors.certifications ? fieldId('certifications-error') : null].filter(Boolean).join(' ')"
+        />
+        <p :id="fieldId('certifications-hint')" class="form-hint">
+          인증 이름 일부를 입력하면 목록에서 찾아 줍니다(↑·↓로 고르고 Enter). 목록에 없는 인증은 이름을 그대로 입력하고 Enter 또는 '추가'를 누르세요.
+        </p>
+        <p v-if="errors.certifications" :id="fieldId('certifications-error')" class="form-error">{{ errors.certifications }}</p>
+      </div>
+    </FormFieldset>
+
     <FormFieldset
       :id="fieldId('preApply')"
       legend="신청 전 확인 (공통 결격 사유)"
@@ -107,4 +150,7 @@ const answerModels = Object.fromEntries(PRE_APPLY_QUESTIONS.map((q) => [q.code, 
   color: var(--color-heading);
 }
 
+.cert-field {
+  margin-top: var(--space-4);
+}
 </style>

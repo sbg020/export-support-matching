@@ -44,8 +44,9 @@ const TEST_ACCOUNT_PROFILE: CompanyProfile = {
   hsCode: '2103',
   // ⑤ 가점 요소 — HACCP는 선택지에 없어 '그 밖의 인증'에 적는다. 벤처·이노비즈·여성기업 등은 없음
   certificationStatus: 'has',
-  certifications: [],
-  certificationOther: 'HACCP',
+  // 인증은 이름으로 저장한다 (2026-12-04 인증 검색 입력). 예전 값: certificationOther 'HACCP'
+  certifications: ['HACCP'],
+  certificationOther: null,
   // ⑥ 관심 분야 — 조사/일반컨설팅(C02), 해외규격인증(C05), 홍보/광고(C06), 국제운송(C13)
   interestAreas: ['market-research', 'certification', 'marketing', 'logistics'],
   interestUnsure: false,

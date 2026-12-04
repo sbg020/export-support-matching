@@ -8,9 +8,10 @@
 import csv
 import importlib.util
 import json
+from io import StringIO
 from pathlib import Path
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 
 from eligibility.engine import classify_tabs, strict_verdict
 
@@ -109,3 +110,24 @@ class NoticeSourceLinksTableTest(SimpleTestCase):
         n003 = next(r for r in rows if r["program_id"] == "N003")
         self.assertEqual(n003["title"], "수출24 글로벌 대행 (해외시장조사) 서비스")
         self.assertEqual(n003["suggested_title"], "(수출24) 거래 교신 지원")
+
+
+class ImportCertificationsTest(TestCase):
+    """기업 인증 요소 목록 적재 (backend/data/certifications/EC_기업인증요소_목록.xlsx, 2026-12-04)"""
+
+    def test_import(self):
+        from django.core.management import call_command
+
+        from eligibility.models import Certification, NoticeCertification
+
+        call_command("import_certifications", stdout=StringIO())
+        call_command("import_certifications", stdout=StringIO())  # 다시 실행해도 같은 결과
+        self.assertEqual(Certification.objects.count(), 72)
+        self.assertEqual(NoticeCertification.objects.count(), 54)
+        self.assertFalse(NoticeCertification.objects.filter(row_id="P004-B06").exists())  # 검수상태 '삭제'
+        self.assertEqual(Certification.objects.get(no=50).label, "경북PRIDE기업")
+        self.assertFalse(Certification.objects.get(no=18).selectable)
+        p125 = NoticeCertification.objects.get(row_id="P125-B01")
+        self.assertEqual(p125.kind, "bonus")
+        self.assertEqual(p125.cert_nos, [22, 23, 25, 21, 51])
+        self.assertEqual(NoticeCertification.objects.get(row_id="P057-R01").kind, "required")

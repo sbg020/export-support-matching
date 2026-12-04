@@ -3,7 +3,9 @@
  * 최종 점수 = Σ(비중 × 요소값) / (계산된 요소의 비중 합) × 100, 반올림. 계산된 요소가 2개 미만이면 null.
  * 공고가 사업 분류를 여러 개 가지면 각 매칭표에서 가장 높은 값을 쓴다.
  * 2026-12-04 '제품·사업 내용 유사도' 요소 삭제 (팀 라벨 50쌍 검증에서 사람 판단과 맞지 않음, docs/ml/fit_similarity_eval.md).
- * 업종은 신청 자격(업종 조건)에서 확인한다. 남은 3개 요소: 관심 분야 · 수출단계 · 재무 원형.
+ * 업종은 신청 자격(업종 조건)에서 확인한다.
+ * fit-v1.2 (2026-12-04): 관심 분야 30% · 수출단계 30% · 재무 원형 30% · 기업 인증 10%.
+ *   기업 인증 = 공고 가점·우대 인증 중 보유한 수 / 공고 가점 인증 수 (가점 인증이 없는 공고는 1).
  */
 import type { IsoDate } from '@/types/common'
 import type { CompanyProfile } from '@/types/profile'
@@ -25,6 +27,7 @@ import {
 import { INTEREST_CATEGORIES, categoryName } from '@/constants/categories'
 import { EXPORT_STAGE_OPTIONS, optionLabel } from '@/constants/options'
 import { financeSummary } from '@/lib/finance'
+import { heldBonusCerts, noticeBonusCertLabels, profileCertLabels } from '@/lib/certifications'
 import { ARCHETYPE_REFERENCE, assignCluster, specialRuleFor } from './archetypeReference'
 
 export const FIT_V1_ENGINE_VERSION = 'fit-1.0.0'
@@ -174,5 +177,18 @@ export function computeFitV1Factors(profile: CompanyProfile, program: Program, c
     out.push(factor('finance', best, `${financeArchetypeText(finance)} × 사업 분류 (${best === 1 ? '핵심' : best === 0.6 ? '보조' : '그 밖'})`))
   }
 
+  // 4) 기업 인증 × 공고 가점 인증 (2026-12-04, 기업 인증 요소 목록)
+  out.push(certificationFactor(profile, program))
+
   return out
+}
+
+function certificationFactor(profile: CompanyProfile, program: Program): FitFactorResult {
+  const bonus = noticeBonusCertLabels(program)
+  if (bonus.length === 0) return factor('certification', 1, '공고에 기업 인증 가점 요소가 없어 만점')
+  const held = profileCertLabels(profile)
+  if (held === null) return factor('certification', 0, `기업 인증을 입력하지 않아 0점 (공고 가점 인증 ${bonus.length}개)`)
+  const hit = heldBonusCerts(bonus, held)
+  const list = hit.length > 0 ? `: ${hit.join(', ')}` : ''
+  return factor('certification', hit.length / bonus.length, `공고 가점 인증 ${bonus.length}개 중 ${hit.length}개 보유${list}`)
 }

@@ -3,6 +3,8 @@
 DB의 공고를 사이트용 정적 스냅샷(JSON)으로 내보낸다 (REVISION_05 운영 방식: 서버 DB가 없는 배포 환경).
 - frontend/src/data/published/notices.json : 사용자 화면용. **게시(published) 공고만** 넣는다.
 - frontend/src/data/published/admin-review.json : 관리자 검수 화면용. 검수 대기·텍스트 추출 불가 공고와 쪽별 원문.
+- frontend/src/data/published/certifications.json : 기업 인증·지정 목록(프로필 검색)과 공고별 인증 항목(상세·적합도).
+  import_certifications로 적재한 표를 그대로 옮긴다.
 비밀값·사용자 정보는 들어가지 않는다 (공고 원문과 조건만).
 """
 from __future__ import annotations
@@ -13,7 +15,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand
 
 from eligibility.goldset import REPO_ROOT
-from eligibility.models import Condition, ConditionType, IngestRecord, Notice
+from eligibility.models import Certification, Condition, ConditionType, IngestRecord, Notice, NoticeCertification
 from eligibility.site_date import SITE_TODAY, reception_status
 
 OUT_DIR = REPO_ROOT / "frontend" / "src" / "data" / "published"
@@ -50,6 +52,26 @@ def notice_json(n: Notice, conds: list[dict]) -> dict:
         "conditions": conds,
     })
     return display
+
+
+def export_certifications() -> dict:
+    certs = [
+        {"no": c.no, "category": c.category, "name": c.name, "label": c.label, "relatedNotices": c.related_notices or None,
+         "note": c.note or None, "selectable": c.selectable, "aliases": c.aliases}
+        for c in Certification.objects.all()
+    ]
+    items = [
+        {"rowId": i.row_id, "programId": i.program_id, "kind": i.kind, "ruleKind": i.rule_kind or None, "item": i.item,
+         "effect": i.effect or None, "evidence": i.evidence or None, "page": i.page, "reviewStatus": i.review_status or None,
+         "certNos": i.cert_nos}
+        for i in NoticeCertification.objects.all()
+    ]
+    counts = {"certifications": len(certs), "noticeItems": len(items)}
+    (OUT_DIR / "certifications.json").write_text(json.dumps(
+        {"meta": {"schemaVersion": SCHEMA_VERSION, "source": "EC_기업인증요소_목록.xlsx (2026-12-04)", "counts": counts},
+         "certifications": certs, "noticeItems": items},
+        ensure_ascii=False, indent=1), encoding="utf-8")
+    return counts
 
 
 class Command(BaseCommand):
@@ -107,5 +129,7 @@ class Command(BaseCommand):
         (OUT_DIR / "admin-review.json").write_text(json.dumps(
             {"meta": {"schemaVersion": SCHEMA_VERSION, "asOf": AS_OF, "counts": review_counts}, "items": review},
             ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        cert_counts = export_certifications()
+        self.stdout.write(f"인증: 목록 {cert_counts['certifications']} · 공고 인증 항목 {cert_counts['noticeItems']}")
         self.stdout.write(f"스냅샷: 게시 {counts['published']} (정답세트 {counts['publishedAnswerSet']}, 자동 추출 {counts['publishedAutoExtracted']}) · "
                           f"조건 {counts['conditions']} · 검수 대기 {review_counts['pending']} · 텍스트 추출 불가 {review_counts['textFailed']}")

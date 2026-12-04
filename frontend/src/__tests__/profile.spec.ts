@@ -81,11 +81,13 @@ describe('단계별 검증', () => {
     expect(p.revenueYear).toBeNull()
   })
 
-  it('가점 요소는 선택 입력이며 "보유"를 고르면 항목이 필요하다', () => {
-    const p = filledProfile()
-    expect(validateStep(5, p)).toEqual({})
-    expect(validateStep(5, { ...p, certificationStatus: 'has' }).certifications).toBeDefined()
-    expect(validateStep(5, { ...p, certificationStatus: 'none' })).toEqual({})
+  it('기업 인증은 ⑦ 신청 전 확인의 선택 입력이며 "보유"를 고르면 인증이 필요하다 (2026-12-04)', () => {
+    const p = { ...filledProfile(), certificationStatus: null, certifications: [], certificationOther: null }
+    expect(validateStep(7, p)).toEqual({})
+    expect(validateStep(7, { ...p, certificationStatus: 'has' }).certifications).toBeDefined()
+    expect(validateStep(7, { ...p, certificationStatus: 'has', certifications: ['벤처기업'] })).toEqual({})
+    expect(validateStep(7, { ...p, certificationStatus: 'none' })).toEqual({})
+    expect(validateStep(5, { ...p, certificationStatus: 'has' }).certifications).toBeUndefined()
   })
 
   it('관심 분야는 "잘 모르겠어요"로도 통과한다', () => {

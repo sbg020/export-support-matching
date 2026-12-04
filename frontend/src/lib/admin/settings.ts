@@ -17,7 +17,7 @@ export interface FitWeightCheck {
   valid: boolean
 }
 
-/** current: 지금 쓰는 가중치. 그 값을 그대로 둔 칸은 0.05 단위가 아니어도 받는다 (예: 3개 요소 각 1/3) */
+/** current: 지금 쓰는 가중치. 그 값을 그대로 둔 칸은 0.05 단위가 아니어도 받는다 (예: 예전 3개 요소 각 1/3) */
 export function checkFitWeights(weights: Record<string, number | null>, current: Record<string, number> = {}): FitWeightCheck {
   const fieldErrors: Record<string, string> = {}
   for (const [key, value] of Object.entries(weights)) {

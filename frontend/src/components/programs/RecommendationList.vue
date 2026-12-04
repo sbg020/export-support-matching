@@ -156,7 +156,7 @@ function toggleCompare(id: string) {
 
     <template v-else>
     <NoticeBanner v-if="financeMissing" tone="warning" title="재무 정보를 입력하지 않았습니다">
-      전기 매출액·영업이익·당기순이익·부채총계·자본총계를 입력하지 않아 적합도의 재무 요소(비중 1/3)가 0점으로 계산됩니다.
+      전기 매출액·영업이익·당기순이익·부채총계·자본총계를 입력하지 않아 적합도의 재무 요소(비중 30%)가 0점으로 계산됩니다.
       기업 프로필의 '기업 규모' 단계에서 입력하면 재무 유형에 맞춰 적합도를 다시 계산합니다.
       <template #actions>
         <RouterLink :to="{ name: 'company-profile', query: { step: '2' } }" class="btn btn-secondary btn-sm">재무 정보 입력하기</RouterLink>

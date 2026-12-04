@@ -5,7 +5,7 @@ import StatusBadge from '@/components/common/StatusBadge.vue'
 import RecommendationList from '@/components/programs/RecommendationList.vue'
 import CommonChecksPanel from '@/components/programs/CommonChecksPanel.vue'
 import CompareDock from '@/components/programs/CompareDock.vue'
-import { FIT_V1_LABEL, FIT_V1_STATUS_LABEL, FIT_V1_VERSION, FIT_V1_WEIGHTS, FINANCE_ASSUMPTION_NOTE, CONTENT_SIMILARITY_REMOVED_NOTE, FIT_V1_MAPPING_VERSIONS, type FitV1FactorKey } from '@/constants/fitV1'
+import { FIT_V1_LABEL, FIT_V1_STATUS_LABEL, FIT_V1_VERSION, FIT_V1_WEIGHTS, FINANCE_ASSUMPTION_NOTE, CONTENT_SIMILARITY_REMOVED_NOTE, CERTIFICATION_FACTOR_NOTE, FIT_V1_MAPPING_VERSIONS, type FitV1FactorKey } from '@/constants/fitV1'
 import { isSourceConnected, programRepository } from '@/repositories'
 
 /** 적합도 v1 가중치 (REVISION_05 §6.4) */
@@ -55,7 +55,7 @@ const connected = isSourceConnected(programRepository.source)
                 적합도
               </h2>
               <p class="split__text">
-                신청 가능 공고에만 계산합니다. 관심 분야, 수출단계, 재무 원형의 3개 요소를 같은 비중(각 1/3)으로 평균합니다. 업종은 신청 자격(업종 조건)에서 확인하므로 적합도에 다시 넣지 않습니다.
+                신청 가능 공고에만 계산합니다. 관심 분야, 수출단계, 재무 원형(각 30%)과 기업 인증(10%)의 4개 요소를 가중 평균합니다. 업종은 신청 자격(업종 조건)에서 확인하므로 적합도에 다시 넣지 않습니다.
                 값이 없는 요소는 빼고 남은 비중으로 다시 나누며, 계산할 수 있는 요소가 2개 미만이면 점수를 만들지
                 않습니다. 공고 상세의 '적합도 계산 방법'에서 요소별 값·비중·이유를 확인할 수 있습니다.
               </p>
@@ -63,7 +63,7 @@ const connected = isSourceConnected(programRepository.source)
                 적합도 기준 <strong>{{ FIT_V1_VERSION }}</strong> ({{ FIT_V1_STATUS_LABEL }}) · 가중치 {{ weightText }}
               </p>
               <p class="split__note">
-                매칭표 {{ FIT_V1_MAPPING_VERSIONS.join(', ') }} (가설). {{ FINANCE_ASSUMPTION_NOTE }} {{ CONTENT_SIMILARITY_REMOVED_NOTE }}
+                매칭표 {{ FIT_V1_MAPPING_VERSIONS.join(', ') }} (가설). {{ FINANCE_ASSUMPTION_NOTE }} {{ CERTIFICATION_FACTOR_NOTE }} {{ CONTENT_SIMILARITY_REMOVED_NOTE }}
               </p>
             </section>
             <section class="split__col" aria-labelledby="criteria-cost">

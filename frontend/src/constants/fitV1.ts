@@ -4,7 +4,7 @@
  */
 import type { ExportStage, SupportCategoryCode } from '@/types/program'
 
-export const FIT_V1_VERSION = 'fit-v1.1'
+export const FIT_V1_VERSION = 'fit-v1.2'
 export const FIT_V1_MAPPING_VERSIONS = ['stage-category-v1', 'archetype-category-v1']
 export const FIT_V1_STATUS_LABEL = '검증 전 시험값'
 /** 제품·사업 내용 유사도 삭제 (docs/ml/fit_similarity_eval.md, 2026-12-04) */
@@ -13,20 +13,29 @@ export const CONTENT_SIMILARITY_REMOVED_NOTE =
 export const FINANCE_ASSUMPTION_NOTE =
   '재무 원형과 지원 분야의 연결은 실증 근거가 아니라 선행연구에 기반한 가정이므로, 이용 데이터가 쌓이면 보정합니다.'
 
-/** 3개 요소 (가점 요소는 2026-11, 제품·사업 내용 유사도는 2026-12-04 삭제). 비중은 같게 나눈다 */
-export type FitV1FactorKey = 'interest' | 'stage' | 'finance'
+/**
+ * 4개 요소 (가점 요소는 2026-11, 제품·사업 내용 유사도는 2026-12-04 삭제).
+ * fit-v1.2 (2026-12-04): 관심 분야·수출단계·재무 원형 각 30%, 기업 인증 10%.
+ */
+export type FitV1FactorKey = 'interest' | 'stage' | 'finance' | 'certification'
 
 export const FIT_V1_WEIGHTS: Record<FitV1FactorKey, number> = {
-  interest: 1 / 3,
-  stage: 1 / 3,
-  finance: 1 / 3,
+  interest: 0.3,
+  stage: 0.3,
+  finance: 0.3,
+  certification: 0.1,
 }
 
 export const FIT_V1_LABEL: Record<FitV1FactorKey, string> = {
   interest: '관심 분야 × 사업 분류 일치도',
   stage: '수출단계 × 사업 분류 일치도',
   finance: '재무 원형 × 사업 분류 일치도',
+  certification: '기업 인증 × 공고 가점 인증',
 }
+
+/** 기업 인증 요소 계산 방법 (화면 안내) */
+export const CERTIFICATION_FACTOR_NOTE =
+  '기업 인증(10%)은 공고의 가점·우대 인증 중 우리 회사가 보유한 비율입니다. 예: 가점 인증이 5개인 공고에서 1개를 보유하면 10점 중 2점, 4개면 8점. 가점 인증이 없는 공고는 10점 만점입니다. 공고 인증 항목은 기업 인증 요소 목록(정답 세트에서 뽑은 37건 공고)에 있는 것만 반영합니다.'
 
 /** 계산할 수 있는 요소가 이보다 적으면 점수를 내지 않는다 */
 export const FIT_V1_MIN_FACTORS = 2
