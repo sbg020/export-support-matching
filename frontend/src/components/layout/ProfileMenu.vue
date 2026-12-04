@@ -2,7 +2,7 @@
 /**
  * 헤더 오른쪽 계정 영역 (REVISION_03 §5).
  *
- * - 로그인: 원형 프로필 버튼 → '기업 프로필'·'로그아웃' 팝업(관리자는 '관리자 홈'·'로그아웃', REVISION_04 §5.2).
+ * - 로그인: 원형 프로필 버튼 → '기업 프로필'·'로그아웃' 팝업(관리자는 '공고 수집'·'로그아웃', REVISION_04 §5.2).
  *   키보드로 열면 첫 항목에 포커스를 둔다.
  *   Esc(포커스는 버튼으로)·바깥 누르기·항목 선택·화면 이동·Tab으로 밖으로 나갈 때 닫는다.
  *   하위 메뉴 패널이 열리면 AppHeader가 닫는다.
@@ -32,10 +32,10 @@ const user = computed(() => auth.state.user)
 /** 계정 아이디의 첫 글자 (예: ADMIN → A) */
 const initial = computed(() => Array.from(user.value?.id ?? '')[0] ?? '')
 const isAdmin = computed(() => auth.isAdmin.value)
-/** 첫 항목: 관리자는 관리자 홈, 그 밖의 계정은 기업 프로필 */
+/** 첫 항목: 관리자는 공고 수집, 그 밖의 계정은 기업 프로필 */
 const firstItem = computed(() =>
   isAdmin.value
-    ? { to: { name: 'admin-home' }, label: '관리자 홈', routeName: 'admin-home' }
+    ? { to: { name: 'admin-collect' }, label: '공고 수집', routeName: 'admin-collect' }
     : { to: { name: 'company-profile' }, label: '기업 프로필', routeName: 'company-profile' },
 )
 const onProfile = computed(() => route.name === firstItem.value.routeName)

@@ -4,7 +4,7 @@
  */
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 
-export type AdminMenuKey = 'home' | 'bizinfo' | 'kotra' | 'kita' | 'review' | 'notices' | 'settings'
+export type AdminMenuKey = 'collect' | 'notices'
 
 /** 하위 탭 (화면 제목 아래 탭 모양 링크) */
 export interface AdminSubNavItem {
@@ -15,34 +15,17 @@ export interface AdminSubNavItem {
 
 export interface AdminNavItem {
   /** 하위 탭이 없는 메뉴는 화면의 메뉴 키, 있는 메뉴는 묶음 키 */
-  key: AdminMenuKey | 'api' | 'upload'
+  key: AdminMenuKey
   label: string
   /** 상위 메뉴를 누르면 여는 화면 (하위 탭이 있으면 첫 번째 탭) */
   routeName: string
   children?: AdminSubNavItem[]
 }
 
-/** 순서 고정. API 수집 > 기업마당, 직접 업로드 > KOTRA·KITA */
+/** 순서 고정 (2026-12-04): 공고 수집(API 수집·파일 업로드·수치), 공고 관리(목록·수정) 두 탭만 둔다 */
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
-  { key: 'home', label: '관리자 홈', routeName: 'admin-home' },
-  {
-    key: 'api',
-    label: 'API 수집',
-    routeName: 'admin-bizinfo',
-    children: [{ key: 'bizinfo', label: '기업마당', routeName: 'admin-bizinfo' }],
-  },
-  {
-    key: 'upload',
-    label: '직접 업로드',
-    routeName: 'admin-kotra',
-    children: [
-      { key: 'kotra', label: 'KOTRA', routeName: 'admin-kotra' },
-      { key: 'kita', label: 'KITA', routeName: 'admin-kita' },
-    ],
-  },
-  { key: 'review', label: '공고 검수', routeName: 'admin-review' },
+  { key: 'collect', label: '공고 수집', routeName: 'admin-collect' },
   { key: 'notices', label: '공고 관리', routeName: 'admin-notices' },
-  { key: 'settings', label: '기준·설정', routeName: 'admin-settings' },
 ]
 
 /** 모든 관리자 화면 (하위 탭 포함, 메뉴 순서) */

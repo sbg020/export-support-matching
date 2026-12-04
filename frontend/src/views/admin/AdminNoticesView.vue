@@ -1,32 +1,32 @@
 <script setup lang="ts">
 /**
- * 공고 관리 (REVISION_04 §11). 출처·상태 필터와 검색은 주소 쿼리(source, status, q, page)와 맞물리고 실제로 동작한다.
- * 목록·중복 병합·수정공고 버전은 저장소 연결 후 채워진다. 맨 아래 검수 완료 데이터 일괄 반영(#bulk).
+ * 공고 관리 (2026-12-04). 관리자 탭 두 개 중 두 번째.
+ * 구분(전체·검수 대기·게시·마감)·검색·쪽 번호는 주소 쿼리(status, q, page)와 맞물리고 실제로 동작한다. 한 쪽에 10건.
+ * 열: 공고명 · 수행기관 · 신청기간 · 상태 · 수정. '수정'은 공고 정보를 대화상자로 열고, 저장은 저장소 연결 후.
  */
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { IconSearch, IconUpload } from '@tabler/icons-vue'
+import { IconChevronLeft, IconChevronRight, IconPencil, IconSearch } from '@tabler/icons-vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import SectionCard from '@/components/common/SectionCard.vue'
 import SegmentedControl from '@/components/common/SegmentedControl.vue'
-import EmptyState from '@/components/common/EmptyState.vue'
 import DataValue from '@/components/common/DataValue.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
+import AppModal from '@/components/common/AppModal.vue'
 import AdminTable from '@/components/admin/AdminTable.vue'
 import StoreButton from '@/components/admin/StoreButton.vue'
-import AnswerSetSection from '@/components/admin/AnswerSetSection.vue'
+import type { BadgeTone } from '@/components/common/types'
 import {
+  ADMIN_MANAGE_STATUS_LABEL,
   ADMIN_NOTICE_PAGE_SIZE,
-  ADMIN_SOURCE_FILTERS,
   ADMIN_STATUS_FILTERS,
-  adminSourceLabel,
+  adminManageStatus,
   adminStatusLabel,
-  type AdminSourceFilter,
   type AdminStatusFilter,
 } from '@/constants/adminOptions'
-import { formatDateTime } from '@/lib/display'
+import { formatDate } from '@/lib/display'
 import { adminRepository } from '@/repositories/admin'
-import type { AdminNoticeList, AdminNoticeQuery, AdminNoticeSummary, DuplicateGroup } from '@/types/admin'
+import type { AdminManageStatus, AdminNoticeList, AdminNoticeQuery, AdminNoticeSummary } from '@/types/admin'
 
 const route = useRoute()
 const router = useRouter()
@@ -36,12 +36,16 @@ function queryString(key: string): string | null {
   return typeof value === 'string' && value !== '' ? value : null
 }
 
-const source = computed<AdminSourceFilter>({
-  get: () => (ADMIN_SOURCE_FILTERS.find((o) => o.value === queryString('source'))?.value ?? 'all'),
-  set: (value) => setQuery({ source: value === 'all' ? undefined : value, page: undefined }),
-})
+function setQuery(patch: Record<string, string | undefined>) {
+  const next: Record<string, string> = {}
+  for (const [key, value] of Object.entries({ ...route.query, ...patch })) {
+    if (typeof value === 'string' && value !== '') next[key] = value
+  }
+  void router.replace({ query: next, hash: route.hash })
+}
+
 const status = computed<AdminStatusFilter>({
-  get: () => (ADMIN_STATUS_FILTERS.find((o) => o.value === queryString('status'))?.value ?? 'all'),
+  get: () => ADMIN_STATUS_FILTERS.find((o) => o.value === queryString('status'))?.value ?? 'all',
   set: (value) => setQuery({ status: value === 'all' ? undefined : value, page: undefined }),
 })
 const page = computed(() => Math.max(1, Number.parseInt(queryString('page') ?? '1', 10) || 1))
@@ -53,32 +57,20 @@ watch(
   },
 )
 
-function setQuery(patch: Record<string, string | undefined>) {
-  const next: Record<string, string> = {}
-  for (const [key, value] of Object.entries({ ...route.query, ...patch })) {
-    if (typeof value === 'string' && value !== '') next[key] = value
-  }
-  void router.replace({ query: next, hash: route.hash })
-}
-
 function submitSearch() {
   setQuery({ q: keywordDraft.value.trim() || undefined, page: undefined })
 }
 
 const query = computed<AdminNoticeQuery>(() => ({
-  source: source.value === 'all' ? null : source.value,
+  source: null,
   status: status.value === 'all' ? null : status.value,
   keyword: queryString('q'),
   page: page.value,
 }))
 
-/** 일괄 게시 대상 수 (검수 대기 자동 추출 공고) */
-const pendingCount = ref<number | null>(null)
-void adminRepository.getDashboard().then((d) => {
-  pendingCount.value = d.pendingReview
-})
-
 const list = shallowRef<AdminNoticeList>({ items: [], total: null })
+/** 구분·검색 없이 센 전체 건수 ('전체 N건 중 M건') */
+const allTotal = ref<number | null>(null)
 watch(
   query,
   async (value) => {
@@ -86,176 +78,190 @@ watch(
   },
   { immediate: true, deep: true },
 )
-
-const duplicates = shallowRef<DuplicateGroup[]>([])
-void adminRepository.listDuplicateGroups().then((groups) => {
-  duplicates.value = groups
+void adminRepository.listNotices({ source: null, status: null, keyword: null, page: 1 }).then((all) => {
+  allTotal.value = all.total
 })
 
-const selectedNotice = ref<AdminNoticeSummary | null>(null)
 const pageCount = computed(() =>
   list.value.total === null ? null : Math.max(1, Math.ceil(list.value.total / ADMIN_NOTICE_PAGE_SIZE)),
 )
-/** 건수 숫자 (단위 '건'은 템플릿에 붙인다: 저장소 연결 전 '전체 -건 중 -건 표시') */
+/** 쪽 번호 버튼: 지금 쪽 앞뒤 2쪽씩 (최대 5개) */
+const pageNumbers = computed(() => {
+  const count = pageCount.value
+  if (count === null) return []
+  const start = Math.max(1, Math.min(page.value - 2, count - 4))
+  const end = Math.min(count, start + 4)
+  return Array.from({ length: end - start + 1 }, (_, i) => start + i)
+})
+function goPage(n: number) {
+  setQuery({ page: n <= 1 ? undefined : String(n) })
+}
+
 const countNumber = (n: number) => n.toLocaleString('ko-KR')
+
+const day = (value: string | null) => (value ? formatDate(value.slice(0, 10)) : null)
+function periodText(n: AdminNoticeSummary): string | null {
+  if (n.applyStart || n.applyEnd) return `${day(n.applyStart) ?? '-'} ~ ${day(n.applyEnd) ?? '-'}`
+  return n.applyPeriodNote
+}
+
+const STATUS_TONE: Record<AdminManageStatus, BadgeTone> = { pending: 'warning', published: 'success', closed: 'neutral' }
+function statusBadge(n: AdminNoticeSummary): { label: string; tone: BadgeTone } {
+  const manage = adminManageStatus(n)
+  if (manage) return { label: ADMIN_MANAGE_STATUS_LABEL[manage], tone: STATUS_TONE[manage] }
+  return { label: adminStatusLabel(n.status), tone: 'neutral' }
+}
+
+/** 수정 대화상자 */
+const editing = ref<AdminNoticeSummary | null>(null)
+const editOpen = computed({
+  get: () => editing.value !== null,
+  set: (open: boolean) => {
+    if (!open) editing.value = null
+  },
+})
+const draft = ref({ title: '', agency: '', applyStart: '', applyEnd: '' })
+function openEdit(n: AdminNoticeSummary) {
+  editing.value = n
+  draft.value = {
+    title: n.title ?? '',
+    agency: n.agency ?? n.ministry ?? '',
+    applyStart: n.applyStart?.slice(0, 10) ?? '',
+    applyEnd: n.applyEnd?.slice(0, 10) ?? '',
+  }
+}
 </script>
 
 <template>
   <div class="page">
-    <PageHeader
-      title="공고 관리"
-    >
+    <PageHeader title="공고 관리" />
+
+    <SectionCard title="공고 목록" heading-id="notices-list-title">
       <template #actions>
-        <RouterLink :to="{ hash: '#bulk', query: route.query }" class="btn btn-secondary">
-          <IconUpload :size="18" stroke-width="2" aria-hidden="true" />
-          검수 완료 데이터 올리기
-        </RouterLink>
-      </template>
-    </PageHeader>
-
-    <div class="stack">
-      <SectionCard
-        title="자동 추출 공고 일괄 게시"
-        heading-id="notices-bulk-publish-title"
-        description="공고 폴더 적재·수집으로 들어온 '검수 대기' 자동 추출 공고를 한꺼번에 게시합니다. 게시된 공고에는 '자동 추출 · 검수 전' 배지가 붙고, 개별 검수해 승인하면 배지가 사라집니다."
-      >
-        <p class="mb-2">
-          게시 대상: 자동 추출 · 검수 대기 공고 <strong><DataValue :value="pendingCount" :format="(n: number) => `${n}건`" /></strong>
-          (텍스트 추출 불가 공고는 게시하지 않습니다)
-        </p>
-        <StoreButton
-          label="자동 추출 공고 일괄 게시"
-          variant="primary"
-          reason="서버 저장소가 없어 화면에서 게시할 수 없습니다. 로컬에서 'python manage.py publish_auto_extracted'(대상 건수 확인 후 실행)로 게시하고 스냅샷을 다시 배포합니다."
-        />
-      </SectionCard>
-
-      <SectionCard title="공고 목록" heading-id="notices-list-title">
-        <div class="filters">
-          <div class="filters__group">
-            <span class="filters__label" aria-hidden="true">출처</span>
-            <SegmentedControl v-model="source" :options="ADMIN_SOURCE_FILTERS" label="출처" />
-          </div>
-          <div class="filters__group">
-            <span class="filters__label" aria-hidden="true">상태</span>
-            <SegmentedControl v-model="status" :options="ADMIN_STATUS_FILTERS" label="상태" />
-          </div>
-          <form class="filters__search" role="search" @submit.prevent="submitSearch">
-            <label for="notices-keyword" class="visually-hidden">공고명 또는 주관기관 검색</label>
-            <input
-              id="notices-keyword"
-              v-model="keywordDraft"
-              type="search"
-              class="form-control"
-              placeholder="공고명 또는 주관기관"
-              autocomplete="off"
-            />
-            <button type="submit" class="btn btn-primary">
-              <IconSearch :size="18" stroke-width="2" aria-hidden="true" />
-              검색
-            </button>
-          </form>
-        </div>
         <p class="list-count" role="status">
-          전체 <DataValue :value="list.total" :format="countNumber" />건 중
-          <DataValue :value="list.total === null ? null : list.items.length" :format="countNumber" />건 표시
+          전체 <DataValue :value="allTotal" :format="countNumber" />건 중
+          <DataValue :value="list.total" :format="countNumber" />건
         </p>
-        <AdminTable
-          label="공고 목록"
-          :columns="['공고', '출처', '상태', '마감', '버전', '검토일', '동작']"
-          :row-count="list.items.length"
-          empty-title="표시할 공고가 없습니다."
-        >
-          <tr v-for="notice in list.items" :key="notice.id">
-            <th scope="row"><DataValue :value="notice.title" missing-label="공고명 없음" /></th>
-            <td>{{ adminSourceLabel(notice.source) }}</td>
-            <td><StatusBadge :label="adminStatusLabel(notice.status)" size="sm" /></td>
-            <td><DataValue :value="notice.applyEnd ?? notice.applyPeriodNote" /></td>
-            <td>
-              <button type="button" class="btn btn-ghost btn-sm" @click="selectedNotice = notice">v{{ notice.version }}</button>
-            </td>
-            <td><DataValue :value="notice.reviewedAt" :format="formatDateTime" /></td>
-            <td>
-              <RouterLink
-                v-if="notice.status === 'pending-review'"
-                :to="{ name: 'admin-review', query: { id: notice.id } }"
-                class="btn btn-ghost btn-sm"
-              >
-                검수
-              </RouterLink>
-              <StoreButton v-else-if="notice.status === 'published'" label="게시 중지" size="sm" quiet-reason />
-              <StoreButton v-else-if="notice.status === 'suspended'" label="다시 게시" size="sm" quiet-reason />
-            </td>
-          </tr>
-        </AdminTable>
-        <p v-if="pageCount !== null && pageCount > 1" class="fs-sm mt-2 mb-0">{{ page }} / {{ pageCount }}쪽</p>
-        <p class="fs-sm text-muted-strong mt-3 mb-0">
-          게시 중지한 공고는 사용자 맞춤 추천과 전체 공고에서 바로 빠집니다. 관심 공고로 저장한 기업은 그 공고를 다시 열 때
-          게시 중지 안내를 봅니다.
-        </p>
-      </SectionCard>
+      </template>
 
-      <div class="grid-12">
-        <SectionCard class="col-span-12 lg-span-6" title="중복 병합" heading-id="notices-duplicates-title">
-          <EmptyState v-if="duplicates.length === 0" title="중복 의심 공고가 없습니다." compact :level="3" />
-          <ul v-else class="dup-list">
-            <li v-for="group in duplicates" :key="group.id" class="dup-list__item">
-              <ul>
-                <li v-for="notice in group.notices" :key="notice.id">
-                  {{ adminSourceLabel(notice.source) }} · {{ formatDateTime(notice.collectedAt) }} ·
-                  <DataValue :value="notice.title" />
-                </li>
-              </ul>
-              <p class="fs-sm mb-2">{{ group.reason }}</p>
-              <div class="action-row">
-                <StoreButton label="다른 공고로 유지" size="sm" quiet-reason />
-                <StoreButton label="하나로 병합" size="sm" variant="primary" quiet-reason />
-              </div>
-            </li>
-          </ul>
-        </SectionCard>
-        <SectionCard class="col-span-12 lg-span-6" title="수정공고 버전" heading-id="notices-versions-title">
-          <p class="fs-sm">
-            {{ selectedNotice ? '선택한 공고의 버전 이력입니다.' : '공고를 선택하면 버전 이력을 보여 드립니다.' }}
-            사용자에게는 최신 버전만 보입니다.
-          </p>
-          <div class="action-row">
-            <StoreButton label="두 버전 비교" size="sm" :blocked="!selectedNotice" reason="공고를 선택하면 사용할 수 있습니다." />
-            <StoreButton label="원문 보기" size="sm" :blocked="!selectedNotice" reason="공고를 선택하면 사용할 수 있습니다." />
-          </div>
-        </SectionCard>
+      <div class="filters">
+        <SegmentedControl v-model="status" :options="ADMIN_STATUS_FILTERS" label="공고 구분" />
+        <form class="filters__search" role="search" @submit.prevent="submitSearch">
+          <label for="notices-keyword" class="visually-hidden">공고명 또는 기관 검색</label>
+          <input
+            id="notices-keyword"
+            v-model="keywordDraft"
+            type="search"
+            class="form-control"
+            placeholder="공고명, 기관"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">
+            <IconSearch :size="18" stroke-width="2" aria-hidden="true" />
+            검색
+          </button>
+        </form>
       </div>
 
-      <AnswerSetSection />
-    </div>
+      <AdminTable
+        label="공고 목록"
+        :columns="['공고명', '수행기관', '신청기간', '상태', '수정']"
+        :row-count="list.items.length"
+        empty-title="표시할 공고가 없습니다."
+        empty-description="구분이나 검색어를 바꿔 보세요."
+      >
+        <tr v-for="notice in list.items" :key="notice.id">
+          <th scope="row" class="col-title"><DataValue :value="notice.title" missing-label="공고명 없음" /></th>
+          <td><DataValue :value="notice.agency ?? notice.ministry" /></td>
+          <td class="col-period"><DataValue :value="periodText(notice)" /></td>
+          <td><StatusBadge v-bind="statusBadge(notice)" size="sm" /></td>
+          <td>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              :aria-label="`${notice.title ?? '공고명 없음'} 수정`"
+              @click="openEdit(notice)"
+            >
+              <IconPencil :size="16" stroke-width="2" aria-hidden="true" />
+              수정
+            </button>
+          </td>
+        </tr>
+      </AdminTable>
+
+      <nav v-if="pageCount !== null && pageCount > 1" class="pager" aria-label="공고 목록 쪽">
+        <button type="button" class="btn btn-ghost btn-sm" :disabled="page <= 1" @click="goPage(page - 1)">
+          <IconChevronLeft :size="16" stroke-width="2" aria-hidden="true" />
+          이전
+        </button>
+        <button
+          v-for="n in pageNumbers"
+          :key="n"
+          type="button"
+          class="btn btn-sm pager__num"
+          :class="n === page ? 'btn-primary' : 'btn-ghost'"
+          :aria-current="n === page ? 'page' : undefined"
+          :aria-label="`${n}쪽`"
+          @click="goPage(n)"
+        >
+          {{ n }}
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" :disabled="page >= pageCount" @click="goPage(page + 1)">
+          다음
+          <IconChevronRight :size="16" stroke-width="2" aria-hidden="true" />
+        </button>
+        <span class="pager__info">{{ page }} / {{ pageCount }}쪽</span>
+      </nav>
+    </SectionCard>
+
+    <AppModal v-model:open="editOpen" title="공고 수정" description="공고 정보를 고친 뒤 저장합니다.">
+      <form v-if="editing" class="edit-form" @submit.prevent>
+        <div>
+          <label for="edit-title" class="form-label">공고명</label>
+          <input id="edit-title" v-model="draft.title" class="form-control" type="text" />
+        </div>
+        <div>
+          <label for="edit-agency" class="form-label">수행기관</label>
+          <input id="edit-agency" v-model="draft.agency" class="form-control" type="text" />
+        </div>
+        <div class="edit-form__row">
+          <div>
+            <label for="edit-start" class="form-label">신청 시작일</label>
+            <input id="edit-start" v-model="draft.applyStart" class="form-control" type="date" />
+          </div>
+          <div>
+            <label for="edit-end" class="form-label">신청 마감일</label>
+            <input id="edit-end" v-model="draft.applyEnd" class="form-control" type="date" />
+          </div>
+        </div>
+        <p class="edit-form__status">상태: <StatusBadge v-bind="statusBadge(editing)" size="sm" /></p>
+      </form>
+      <template #footer>
+        <button type="button" class="btn btn-secondary" @click="editOpen = false">닫기</button>
+        <StoreButton label="저장" variant="primary" />
+      </template>
+    </AppModal>
   </div>
 </template>
 
 <style scoped>
+.list-count {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-text);
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-4);
+  align-items: center;
+  gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
 
-.filters__group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.filters__label {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  color: var(--color-heading);
-}
-
-.filters__group :deep(.segmented) {
+.filters :deep(.segmented) {
   overflow-x: auto;
+  max-width: 100%;
 }
 
 .filters__search {
@@ -264,24 +270,49 @@ const countNumber = (n: number) => n.toLocaleString('ko-KR')
   flex: 1 1 260px;
 }
 
-.list-count {
-  margin: 0 0 var(--space-3);
-  font-size: var(--fs-sm);
-  color: var(--color-text);
+.col-title {
+  min-width: 240px;
 }
 
-.dup-list {
+.col-period {
+  white-space: nowrap;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+}
+
+.pager__num {
+  min-width: 36px;
+}
+
+.pager__info {
+  margin-left: var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+
+.edit-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.dup-list__item {
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+.edit-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.edit-form__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
 }
 </style>

@@ -30,8 +30,6 @@ declare module 'vue-router' {
     adminMenu?: AdminMenuKey
     /** 관리자 계정만 볼 수 있는 화면 */
     requiresAdmin?: boolean
-    /** KOTRA·KITA 업로드 화면의 출처 */
-    uploadSource?: 'kotra' | 'kita'
   }
 }
 
@@ -169,17 +167,14 @@ export const routes: RouteRecordRaw[] = [
   },
 
   // 관리자 영역 (REVISION_04 §5.2). 사용자 메뉴에는 넣지 않는다
-  adminRoute('/admin', 'admin-home', '관리자 홈', 'home', () => import('@/views/admin/AdminHomeView.vue')),
-  adminRoute('/admin/bizinfo', 'admin-bizinfo', '기업마당 API 수집', 'bizinfo', () => import('@/views/admin/AdminBizinfoView.vue')),
-  adminRoute('/admin/kotra', 'admin-kotra', 'KOTRA CSV 업로드', 'kotra', () => import('@/views/admin/AdminKotraView.vue')),
-  // KITA: KOTRA와 같은 화면, 출처만 다르다 (REVISION_05 §7.4)
-  {
-    ...adminRoute('/admin/kita', 'admin-kita', 'KITA CSV 업로드', 'kita', () => import('@/views/admin/AdminKotraView.vue')),
-    meta: { title: 'KITA CSV 업로드', layout: 'admin', adminMenu: 'kita', requiresAdmin: true, uploadSource: 'kita' },
-  },
-  adminRoute('/admin/review', 'admin-review', '공고 검수', 'review', () => import('@/views/admin/AdminReviewView.vue')),
+  adminRoute('/admin', 'admin-collect', '공고 수집', 'collect', () => import('@/views/admin/AdminCollectView.vue')),
   adminRoute('/admin/notices', 'admin-notices', '공고 관리', 'notices', () => import('@/views/admin/AdminNoticesView.vue')),
-  adminRoute('/admin/settings', 'admin-settings', '기준·설정', 'settings', () => import('@/views/admin/AdminSettingsView.vue')),
+  // 없어진 관리자 탭 (2026-12-04): 북마크가 계속 열리도록 두 탭 중 가까운 곳으로 보낸다
+  { path: '/admin/bizinfo', redirect: moved('admin-collect') },
+  { path: '/admin/kotra', redirect: moved('admin-collect') },
+  { path: '/admin/kita', redirect: moved('admin-collect') },
+  { path: '/admin/review', redirect: moved('admin-notices') },
+  { path: '/admin/settings', redirect: moved('admin-notices') },
 
   // 없어진 마이페이지 주소: 북마크·공유 링크가 계속 열리도록 새 위치로 보낸다 (쿼리·해시 유지)
   { path: '/mypage', redirect: moved('company-profile') },
@@ -258,7 +253,7 @@ export interface NavigationAuth {
  * 로그인 상태·역할에 따른 이동 (REVISION_03 §4, REVISION_04 §5.2).
  * - 로그인이 필요한 화면·관리자 화면을 비로그인으로 → 로그인 화면 (로그인 후 그 화면으로 돌아온다)
  * - 관리자가 아닌 계정으로 관리자 화면 → 맞춤 추천 (안내 토스트는 beforeEach가 띄운다)
- * - 로그인 상태에서 홈 → 관리자는 관리자 홈, 그 밖의 계정은 홈(서비스 소개)을 그대로 본다 (REVISION_05: 수출 로드맵 삭제)
+ * - 로그인 상태에서 홈 → 관리자는 공고 수집, 그 밖의 계정은 홈(서비스 소개)을 그대로 본다 (REVISION_05: 수출 로드맵 삭제)
  * - 로그인 상태에서 로그인 화면 → 안전한 redirect 또는 각 계정의 첫 화면
  */
 export function authNavigationTarget(
@@ -271,7 +266,7 @@ export function authNavigationTarget(
     return { name: 'login', query: { redirect: to.fullPath } }
   }
   if (to.meta.requiresAdmin && !admin) return { name: 'programs-recommended' }
-  if (admin && to.name === 'home') return { name: 'admin-home' }
+  if (admin && to.name === 'home') return { name: 'admin-collect' }
   if (auth.authenticated && to.name === 'login') return afterLoginPath(to.query.redirect, router, auth.role)
   return true
 }

@@ -3,8 +3,10 @@
  */
 import type { Option } from '@/types/common'
 import type {
+  AdminManageStatus,
   AdminNoticeSource,
   AdminNoticeStatus,
+  AdminNoticeSummary,
   CollectionSchedule,
   CollectionTime,
   RejectReason,
@@ -27,17 +29,30 @@ export const ADMIN_STATUS_OPTIONS: Option<AdminNoticeStatus>[] = [
   { value: 'text-failed', label: '텍스트 추출 불가' },
 ]
 
-/** 공고 관리 상태 필터: 공고 상태 + 접수 상태 '마감'(closed) */
-export type AdminStatusFilter = 'all' | 'published' | 'pending-review' | 'suspended' | 'rejected' | 'text-failed' | 'closed'
+/** 공고 관리 구분 (2026-12-04): 전체 · 검수 대기 · 게시 · 마감 */
+export type AdminStatusFilter = 'all' | AdminManageStatus
 export const ADMIN_STATUS_FILTERS: { value: AdminStatusFilter; label: string }[] = [
   { value: 'all', label: '전체' },
-  { value: 'published', label: '게시 중' },
-  { value: 'pending-review', label: '검수 대기' },
-  { value: 'suspended', label: '게시 중지' },
-  { value: 'rejected', label: '반려' },
-  { value: 'text-failed', label: '텍스트 추출 불가' },
+  { value: 'pending', label: '검수 대기' },
+  { value: 'published', label: '게시' },
   { value: 'closed', label: '마감' },
 ]
+
+export const ADMIN_MANAGE_STATUS_LABEL: Record<AdminManageStatus, string> = {
+  pending: '검수 대기',
+  published: '게시',
+  closed: '마감',
+}
+
+/**
+ * 공고 관리 구분. 검수 대기·텍스트 추출 불가 → 검수 대기, 게시 중 → 접수 마감이면 마감, 아니면 게시.
+ * 게시 중지·반려·병합된 공고는 네 구분에 넣지 않는다 (null, '전체'에만 보인다).
+ */
+export function adminManageStatus(n: Pick<AdminNoticeSummary, 'status' | 'receptionStatus'>): AdminManageStatus | null {
+  if (n.status === 'pending-review' || n.status === 'text-failed') return 'pending'
+  if (n.status === 'published') return n.receptionStatus === 'closed' ? 'closed' : 'published'
+  return null
+}
 
 export type AdminSourceFilter = 'all' | AdminNoticeSource
 export const ADMIN_SOURCE_FILTERS: { value: AdminSourceFilter; label: string }[] = [
@@ -105,7 +120,7 @@ export const REVIEW_EXTRACTION_FIELDS = [
 ]
 
 /** 페이지당 공고 수 */
-export const ADMIN_NOTICE_PAGE_SIZE = 20
+export const ADMIN_NOTICE_PAGE_SIZE = 10
 
 export function adminSourceLabel(source: AdminNoticeSource): string {
   return ADMIN_SOURCE_OPTIONS.find((option) => option.value === source)?.label ?? source

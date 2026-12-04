@@ -86,8 +86,16 @@ const USER_PATHS = [
   '/community/reviews/write',
   '/community/reviews/p1',
 ]
-// REVISION_05 §7.4: KITA 업로드 추가 (KOTRA와 같은 화면)
-const ADMIN_PATHS = ['/admin', '/admin/bizinfo', '/admin/kotra', '/admin/kita', '/admin/review', '/admin/notices', '/admin/settings']
+// 2026-12-04: 관리자 탭은 공고 수집(/admin)·공고 관리(/admin/notices) 두 개만 둔다
+const ADMIN_PATHS = ['/admin', '/admin/notices']
+/** 없어진 관리자 탭 주소 → 옮겨 간 화면 */
+const MOVED_ADMIN_PATHS: [string, string][] = [
+  ['/admin/bizinfo', 'admin-collect'],
+  ['/admin/kotra', 'admin-collect'],
+  ['/admin/kita', 'admin-collect'],
+  ['/admin/review', 'admin-notices'],
+  ['/admin/settings', 'admin-notices'],
+]
 const FORBIDDEN = ['테스트 데이터', 'PoC 데이터 기준', '초안 기준', '샘플 데이터']
 /** 참고 화면의 예시 값 (§1 제약 2) */
 const REFERENCE_EXAMPLES = ['샘플', '김샘플', '이샘플', '214', 'samplekey', 'kotra_notices_1106', 'B2C 해외쇼핑몰']
@@ -308,28 +316,28 @@ describe('이동 규칙 (§5.2)', () => {
   }
 
   it('비로그인으로 관리자 화면 → 로그인 화면 (돌아올 주소 포함)', async () => {
-    const route = await at(guarded(ANON), '/admin/review?id=x')
+    const route = await at(guarded(ANON), '/admin/notices?q=x')
     expect(route.name).toBe('login')
-    expect(route.query.redirect).toBe('/admin/review?id=x')
+    expect(route.query.redirect).toBe('/admin/notices?q=x')
   })
 
   it('관리자가 아닌 계정으로 관리자 화면 → 맞춤 추천 (안내 대상, REVISION_05)', async () => {
     for (const auth of [TEST, MEMBER]) {
       const router = guarded(auth)
-      expect((await at(router, '/admin/settings')).fullPath).toBe('/programs/recommended')
-      expect(isAdminDenied(router.resolve('/admin/settings'), auth)).toBe(true)
+      expect((await at(router, '/admin/notices')).fullPath).toBe('/programs/recommended')
+      expect(isAdminDenied(router.resolve('/admin/notices'), auth)).toBe(true)
     }
     expect(isAdminDenied(makeRouter().resolve('/admin'), ADMIN)).toBe(false)
     expect(isAdminDenied(makeRouter().resolve('/admin'), ANON)).toBe(false)
     expect(ADMIN_ONLY_MESSAGE).toBe('관리자 계정만 볼 수 있는 화면입니다.')
   })
 
-  it('관리자: 홈 → 관리자 홈, 로그인 화면 → redirect 또는 관리자 홈, 사용자 화면도 열 수 있다', async () => {
+  it('관리자: 홈 → 공고 수집, 로그인 화면 → redirect 또는 공고 수집, 사용자 화면도 열 수 있다', async () => {
     const router = guarded(ADMIN)
     expect((await at(router, '/')).fullPath).toBe('/admin')
     expect((await at(router, '/programs')).fullPath).toBe('/programs')
     expect((await at(router, '/login')).fullPath).toBe('/admin')
-    expect((await at(router, '/login?redirect=/admin/review')).fullPath).toBe('/admin/review')
+    expect((await at(router, '/login?redirect=/admin/notices')).fullPath).toBe('/admin/notices')
     expect((await at(router, '/login?redirect=/programs/recommended')).fullPath).toBe('/programs/recommended')
     expect((await at(router, '/login?redirect=https://example.com')).fullPath).toBe('/admin')
   })
@@ -338,17 +346,17 @@ describe('이동 규칙 (§5.2)', () => {
     const router = guarded(TEST)
     expect((await at(router, '/')).fullPath).toBe('/')
     expect((await at(router, '/login')).fullPath).toBe('/programs/recommended')
-    expect((await at(router, '/login?redirect=/admin/review')).fullPath).toBe('/programs/recommended')
+    expect((await at(router, '/login?redirect=/admin/notices')).fullPath).toBe('/programs/recommended')
     expect((await at(router, '/login?redirect=/manage/programs')).fullPath).toBe('/manage/programs')
   })
 
   it('로그인 후 이동 주소 (afterLoginPath · safeRedirect)', () => {
     const router = makeRouter()
     expect(afterLoginPath(undefined, router, 'admin')).toBe(ADMIN_HOME_PATH)
-    expect(afterLoginPath('/admin/kotra', router, 'admin')).toBe('/admin/kotra')
+    expect(afterLoginPath('/admin/notices', router, 'admin')).toBe('/admin/notices')
     expect(afterLoginPath('/programs', router, 'admin')).toBe('/programs')
-    expect(afterLoginPath('/admin/kotra', router, 'test')).toBe(AFTER_LOGIN_PATH)
-    expect(afterLoginPath('/admin/kotra', router)).toBe(AFTER_LOGIN_PATH)
+    expect(afterLoginPath('/admin/notices', router, 'test')).toBe(AFTER_LOGIN_PATH)
+    expect(afterLoginPath('/admin/notices', router)).toBe(AFTER_LOGIN_PATH)
     expect(safeRedirect('/admin', router, 'member')).toBeNull()
     expect(safeRedirect('/admin', router, 'admin')).toBe('/admin')
   })
@@ -360,19 +368,25 @@ describe('이동 규칙 (§5.2)', () => {
 
   it('관리자 화면의 탭 제목은 "<제목> | 관리자 | 서비스 이름"', () => {
     const router = makeRouter()
-    expect(documentTitle(router.resolve('/admin/kotra'))).toBe('KOTRA CSV 업로드 | 관리자 | Export Compass')
+    expect(documentTitle(router.resolve('/admin/notices'))).toBe('공고 관리 | 관리자 | Export Compass')
     expect(documentTitle(router.resolve('/programs'))).toBe('전체 공고 | Export Compass')
   })
 })
 
 describe('관리자 영역 (§5.3·§6~§12)', () => {
-  it('관리자 경로 7개가 관리자 레이아웃·메뉴·관리자 전용으로 등록되어 있다', () => {
+  it('관리자 경로 2개가 관리자 레이아웃·메뉴·관리자 전용으로 등록되어 있다', () => {
     const router = makeRouter()
     expect(ADMIN_PATHS.map((path) => router.resolve(path).name)).toEqual(ADMIN_PAGES.map((item) => item.routeName))
     for (const path of ADMIN_PATHS) {
       expect(router.resolve(path).meta).toMatchObject({ layout: 'admin', requiresAdmin: true })
       expect(router.resolve(path).meta.section).toBeUndefined()
     }
+  })
+
+  it.each(MOVED_ADMIN_PATHS)('없어진 관리자 탭 %s → %s (쿼리 유지)', async (path, name) => {
+    const route = await at(makeRouter(), `${path}?q=x`)
+    expect(route.name).toBe(name)
+    expect(route.query.q).toBe('x')
   })
 
   it('사용자 메뉴(주 메뉴·하위 메뉴·서랍)에는 관리자 항목이 없다', async () => {
@@ -385,14 +399,13 @@ describe('관리자 영역 (§5.3·§6~§12)', () => {
     header.unmount()
   })
 
-  it('관리자 헤더: 상위 메뉴 6개 (API 수집 > 기업마당, 직접 업로드 > KOTRA·KITA), 현재 화면 aria-current, 사용자 화면 보기', async () => {
+  it('관리자 헤더: 탭 2개 (공고 수집 · 공고 관리), 현재 화면 aria-current, 사용자 화면 보기', async () => {
     const router = makeRouter()
     await at(router, '/admin/notices')
     const header = mount(AdminHeader, { props: { menuOpen: false }, global: { plugins: [router] } })
     const links = header.findAll('.admin-nav__link')
-    expect(links.map((a) => a.text())).toEqual(['관리자 홈', 'API 수집', '직접 업로드', '공고 검수', '공고 관리', '기준·설정'])
-    expect(links[1]?.attributes('href')).toBe('/admin/bizinfo')
-    expect(links[2]?.attributes('href')).toBe('/admin/kotra')
+    expect(links.map((a) => a.text())).toEqual(['공고 수집', '공고 관리'])
+    expect(links.map((a) => a.attributes('href'))).toEqual(['/admin', '/admin/notices'])
     expect(header.findAll('[aria-current="page"]').map((a) => a.text())).toEqual(['공고 관리'])
     const userView = header.findAll('a').find((a) => a.text() === '사용자 화면 보기')
     expect(userView?.attributes('href')).toBe('/programs/recommended')
@@ -400,21 +413,8 @@ describe('관리자 영역 (§5.3·§6~§12)', () => {
     header.unmount()
   })
 
-  it.each([
-    ['/admin/bizinfo', 'API 수집', ['기업마당'], '기업마당'],
-    ['/admin/kotra', '직접 업로드', ['KOTRA', 'KITA'], 'KOTRA'],
-    ['/admin/kita', '직접 업로드', ['KOTRA', 'KITA'], 'KITA'],
-  ])('%s: 상위 메뉴 %s가 현재이고, 화면 제목 아래 하위 탭이 있다', async (path, group, tabs, current) => {
+  it.each(ADMIN_PATHS)('%s: 관리자 화면에는 하위 메뉴가 없다', async (path) => {
     const wrapper = await mountApp(path)
-    expect(wrapper.find('.admin-nav__link[aria-current="page"]').text()).toBe(group)
-    const sub = wrapper.get(`nav[aria-label="${group} 하위 메뉴"]`)
-    expect(sub.findAll('a').map((a) => a.text())).toEqual(tabs)
-    expect(sub.get('[aria-current="page"]').text()).toBe(current)
-    wrapper.unmount()
-  })
-
-  it('하위 탭이 없는 관리자 화면에는 하위 메뉴가 없다', async () => {
-    const wrapper = await mountApp('/admin/notices')
     expect(wrapper.find('.section-nav').exists()).toBe(false)
     wrapper.unmount()
   })
@@ -468,22 +468,20 @@ describe('관리자 영역 (§5.3·§6~§12)', () => {
     )
   })
 
-  it('공고 관리 필터는 주소 쿼리와 맞물린다', async () => {
+  it('공고 관리: 구분 버튼은 전체·검수 대기·게시·마감이고, 구분·검색은 주소 쿼리와 맞물린다', async () => {
     const wrapper = await mountApp('/admin/notices')
     const router = wrapper.vm.$router
-    const kotra = wrapper.findAll('button').find((b) => b.text() === 'KOTRA')
-    await kotra!.trigger('click')
+    const group = wrapper.get('[aria-label="공고 구분"]')
+    expect(group.findAll('button').map((b) => b.text())).toEqual(['전체', '검수 대기', '게시', '마감'])
+    await group.findAll('button').find((b) => b.text() === '마감')!.trigger('click')
     await flushPromises()
-    expect(router.currentRoute.value.query).toMatchObject({ source: 'kotra' })
-    const closed = wrapper.findAll('button').find((b) => b.text() === '마감')
-    await closed!.trigger('click')
-    await flushPromises()
-    expect(router.currentRoute.value.query).toMatchObject({ source: 'kotra', status: 'closed' })
+    expect(router.currentRoute.value.query).toMatchObject({ status: 'closed' })
     await wrapper.get('#notices-keyword').setValue('  수출  ')
     await wrapper.get('form[role="search"]').trigger('submit')
     await flushPromises()
-    expect(router.currentRoute.value.query).toMatchObject({ source: 'kotra', status: 'closed', q: '수출' })
-    expect(wrapper.get('.list-count').text().replace(/정보 없음/g, '')).toMatch(/^전체\s*-\s*건 중\s*-\s*건 표시$/)
+    expect(router.currentRoute.value.query).toMatchObject({ status: 'closed', q: '수출' })
+    expect(wrapper.findAll('thead th').map((th) => th.text())).toEqual(['공고명', '수행기관', '신청기간', '상태', '수정'])
+    expect(wrapper.get('.list-count').text().replace(/정보 없음/g, '')).toMatch(/^전체\s*-\s*건 중\s*-\s*건$/)
     wrapper.unmount()
   })
 })
@@ -494,7 +492,7 @@ describe('관리자 프로필 팝업 (§5.2)', () => {
     await useAuth().logout()
   })
 
-  it('관리자는 사용자 화면에서도 팝업 항목이 관리자 홈 · 로그아웃이다', async () => {
+  it('관리자는 사용자 화면에서도 팝업 항목이 공고 수집 · 로그아웃이다', async () => {
     await useAuth().login('ADMIN', 'test-only')
     const router = makeRouter()
     await at(router, '/programs')
@@ -504,7 +502,7 @@ describe('관리자 프로필 팝업 (§5.2)', () => {
     await flushPromises()
     const popup = header.get(`#${button.attributes('aria-controls')}`)
     const items = popup.findAll('a, button')
-    expect(items.map((item) => item.text())).toEqual(['관리자 홈', '로그아웃'])
+    expect(items.map((item) => item.text())).toEqual(['공고 수집', '로그아웃'])
     expect(items[0]!.attributes('href')).toBe('/admin')
     header.unmount()
   })

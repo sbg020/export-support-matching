@@ -37,22 +37,20 @@
 
 ### 관리자 영역 (REVISION_04)
 
-관리자 메뉴는 사용자 메뉴(`NAV_SECTIONS`)와 따로 `constants/adminNavigation.ts`의 `ADMIN_NAV_ITEMS`에 정의한다. 사용자 헤더·서랍·하위 메뉴 패널에는 관리자 항목이 나오지 않는다. 관리자 경로의 `meta`는 `{ title, layout: 'admin', adminMenu, requiresAdmin: true }`이고, `App.vue`는 `layout: 'admin'`이면 `AdminHeader`(로고 · 관리자 메뉴 6개 · `사용자 화면 보기` · 프로필)를 쓴다. 991px 이하와 터치 기기는 `MobileNavDrawer`(`variant="admin"`, 관리자 메뉴 6개 + `사용자 화면 보기`). 탭 제목은 `<제목> | 관리자 | 수출지원사업 매칭`.
+관리자 메뉴는 사용자 메뉴(`NAV_SECTIONS`)와 따로 `constants/adminNavigation.ts`의 `ADMIN_NAV_ITEMS`에 정의한다. 사용자 헤더·서랍·하위 메뉴 패널에는 관리자 항목이 나오지 않는다. 관리자 경로의 `meta`는 `{ title, layout: 'admin', adminMenu, requiresAdmin: true }`이고, `App.vue`는 `layout: 'admin'`이면 `AdminHeader`(로고 · 관리자 탭 2개 · `사용자 화면 보기` · 프로필)를 쓴다. 991px 이하와 터치 기기는 `MobileNavDrawer`(`variant="admin"`, 관리자 탭 2개 + `사용자 화면 보기`). 탭 제목은 `<제목> | 관리자 | 수출지원사업 매칭`.
 
 | 화면 | 경로 | 이름 |
 |---|---|---|
-| 관리자 홈 | `/admin` | `admin-home` |
-| 기업마당 API 수집 | `/admin/bizinfo` | `admin-bizinfo` |
-| KOTRA CSV 업로드 | `/admin/kotra` | `admin-kotra` |
-| 공고 검수 | `/admin/review` (`?id=`) | `admin-review` |
-| 공고 관리 | `/admin/notices` (`?source=`, `?status=`, `?q=`, `?page=`, 정답세트 일괄 반영 `#bulk`) | `admin-notices` |
-| 기준·설정 | `/admin/settings` | `admin-settings` |
+| 공고 수집 (API 연결 · 파일 업로드 · 수치) | `/admin` | `admin-collect` |
+| 공고 관리 (구분 전체·검수 대기·게시·마감, 검색, 한 쪽 10건, 수정) | `/admin/notices` (`?status=pending\|published\|closed`, `?q=`, `?page=`) | `admin-notices` |
+
+2026-12-04에 관리자 탭을 위 두 개로 줄였다. 예전 주소 `/admin/bizinfo`·`/admin/kotra`·`/admin/kita`는 공고 수집으로, `/admin/review`·`/admin/settings`는 공고 관리로 보낸다(쿼리·해시 유지). 관리자 홈·기업마당·KOTRA·KITA·공고 검수·기준·설정 화면은 지웠고, `lib/admin/*`(CSV·정답세트·설정 검사)은 그대로 둔다.
 
 로그인·로그아웃 이동 규칙은 `router/index.ts`의 순수 함수 `authNavigationTarget`과 `lib/redirect.ts`의 `afterLoginPath`에 있다.
 
 - 로그인이 필요한 화면·관리자 화면을 비로그인으로 열면 `/login?redirect=<그 화면>`으로 보낸다. 로그인하면 안전한 redirect(같은 사이트의 앱 경로, 로그인 화면 제외)로, 없거나 거부되면 기업 회원은 `/roadmap`, 관리자는 `/admin`으로 간다.
 - 관리자가 아닌 계정이 `/admin/*`을 열면 `/programs/recommended`로 보내고 토스트 `관리자 계정만 볼 수 있는 화면입니다.`를 띄운다(`isAdminDenied`). 관리자가 아닌 계정의 로그인 redirect가 `/admin/*`이면 거부한다.
-- 관리자는 사용자 화면도 열 수 있다. 사용자 화면에서 관리자의 프로필 팝업은 `관리자 홈`·`로그아웃`이다.
+- 관리자는 사용자 화면도 열 수 있다. 사용자 화면에서 관리자의 프로필 팝업은 `공고 수집`·`로그아웃`이다.
 - 헤더 `로그인` 버튼과 홈의 `추천받기`(비로그인)는 redirect를 붙이지 않는다. 로그인 상태에서 `/`를 열면 서비스 소개를 그대로 보여 주고(관리자는 `/admin`), `/login`을 열면 redirect 또는 각 계정의 첫 화면으로 간다.
 - 로그아웃(프로필 팝업)은 서버 세션만 끝내고 `/`로 간다. 이 기기에 저장한 값은 지우지 않는다.
 
@@ -181,7 +179,7 @@ interface ProgramRepository {
 - 동작: `ActionButton`(비활성 시 `aria-disabled` + 이유 연결), `DisabledReason`, `TabNav`(방향키 이동), `SegmentedControl`, `AppModal`(포커스 가두기·Esc 닫기)
 - 도메인: 단계 폼(`diagnose/steps/*`, `StepProgress`), 필터(`ProgramFilters`), 공고 카드(`ProgramCard`)·추천 카드(`RecommendationCard`) — 실제 공고가 있을 때만 렌더링, 비교 영역(`CompareSection` + `CompareTable`, 선택은 `useCompareSelection`), 캘린더(`MonthCalendar`, 일정은 `lib/calendarEvents.ts`), 관리 기록(`mypage/*Panel`, `ApplicationRecordTable`, 상태 정의는 `constants/applicationStatus.ts`. 폴더 이름 `views/mypage`·`components/mypage`는 그대로 두고 화면 이름만 `지원사업 관리`)
 - revision_02: `CategoryChips`, `ProgramHighlights`(둘러보기), `CommonChecksPanel`(공통 확인 사항), `EligibilityConditions`·`ConditionItem`·`SelfCheckControl`(조건별 판정·직접 확인), `FitBreakdownTable`(적합도 계산 근거), `DocumentChecklist`, `OpportunityCostGrid`, `ProgramReviewsSection`(참여 후기), `CompareDock`(하단 비교 바), `diagnose/ExportStageCriteriaNote`, `community/CommunityPostList` (REVISION_04에서 `DataSourceNotice`·`DraftTag`·`ProfileSummary`를 지웠다)
-- revision_04: `RecommendationList`(맞춤 추천 탭·목록), 관리자 공통 `admin/StoreButton`(저장이 필요한 비활성 버튼 + 이유), `admin/AdminTable`(가로 스크롤 표), `admin/AdminFilePicker`(끌어다 놓기·파일 선택), `admin/AnswerSetSection`(정답세트 검사)
+- revision_04: `RecommendationList`(맞춤 추천 탭·목록), 관리자 공통 `admin/StoreButton`(저장이 필요한 비활성 버튼 + 이유), `admin/AdminTable`(가로 스크롤 표), `admin/AdminFilePicker`(끌어다 놓기·파일 선택)
 - 디자인 토큰: `frontend/src/styles/tokens.css` (색·간격·반경·그림자·타이포). 브랜드 색은 채움·아이콘에 쓰고, 작은 글자·흰 글자 버튼에는 대비 4.5:1 이상인 `*-strong` 색을 쓴다.
 
 ## 7-1. 관리자 데이터 경계 (REVISION_04)

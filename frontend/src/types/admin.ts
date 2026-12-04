@@ -18,6 +18,11 @@ export interface AdminNoticeSummary {
   sourceRef: string | null
   status: AdminNoticeStatus
   receptionStatus: ReceptionStatus | null
+  /** 소관 부처 */
+  ministry: string | null
+  /** 수행기관 */
+  agency: string | null
+  applyStart: IsoDateTime | null
   applyEnd: IsoDateTime | null
   applyPeriodNote: string | null
   version: number
@@ -134,10 +139,14 @@ export interface CriteriaSettings {
   updatedBy: string | null
 }
 
+/**
+ * 공고 관리 구분 (2026-12-04): 검수 대기(검수 대기·텍스트 추출 불가), 게시(게시 중이고 접수 마감 전), 마감(게시 중이고 접수 마감)
+ */
+export type AdminManageStatus = 'pending' | 'published' | 'closed'
+
 export interface AdminNoticeQuery {
   source: AdminNoticeSource | null
-  /** 공고 상태 또는 접수 상태 '마감'(closed) */
-  status: AdminNoticeStatus | 'closed' | null
+  status: AdminManageStatus | null
   keyword: string | null
   page: number
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * 로고(홈 링크). 메뉴가 아니므로 홈에서도 선택 상태(aria-current)로 표시하지 않는다.
- * 관리자 화면에서는 '관리자' 글자를 붙이고 관리자 홈으로 간다 (REVISION_04 §6.1).
+ * 관리자 화면에서는 '관리자' 글자를 붙이고 공고 수집 화면으로 간다 (REVISION_04 §6.1).
  */
 import { APP_NAME } from '@/constants/navigation'
 import { ADMIN_AREA_LABEL } from '@/constants/adminNavigation'
@@ -15,7 +15,7 @@ withDefaults(defineProps<{ admin?: boolean; inverse?: boolean }>(), { admin: fal
 </script>
 
 <template>
-  <RouterLink v-slot="{ href, navigate }" :to="admin ? { name: 'admin-home' } : { name: 'home' }" custom>
+  <RouterLink v-slot="{ href, navigate }" :to="admin ? { name: 'admin-collect' } : { name: 'home' }" custom>
     <a v-bind="$attrs" :href="href" class="brand-link" :class="{ 'is-inverse': inverse }" @click="navigate">
       <BrandMark :size="36" :inverse="inverse" />
       <span class="brand-link__name">{{ APP_NAME }}</span>

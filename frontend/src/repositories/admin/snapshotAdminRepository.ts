@@ -21,9 +21,9 @@ import type {
   ReviewItem,
 } from '@/types/admin'
 import { EmptyAdminRepository } from './emptyAdminRepository'
+import { ADMIN_NOTICE_PAGE_SIZE, adminManageStatus } from '@/constants/adminOptions'
 import { PUBLISHED_AS_OF, loadPublishedSnapshot } from '../publishedProgramRepository'
 
-const PAGE_SIZE = 20
 
 export interface AdminReviewEntry {
   notice: Program & { conditions?: NoticeCondition[] }
@@ -91,6 +91,9 @@ function summary(p: Program, status: AdminNoticeStatus): AdminNoticeSummary {
     sourceRef: p.sourceFile ?? null,
     status,
     receptionStatus: p.receptionStatus ?? null,
+    ministry: p.ministry ?? null,
+    agency: p.agency ?? null,
+    applyStart: p.applyStart ?? null,
     applyEnd: p.applyEnd ?? null,
     applyPeriodNote: p.applyPeriodNote ?? null,
     version: 1,
@@ -183,11 +186,13 @@ export class SnapshotAdminRepository extends EmptyAdminRepository {
   override async listNotices(query: AdminNoticeQuery = { source: null, status: null, keyword: null, page: 1 }): Promise<AdminNoticeList> {
     let items = await this.allSummaries()
     if (query.source) items = items.filter((n) => n.source === query.source)
-    if (query.status === 'closed') items = items.filter((n) => n.receptionStatus === 'closed')
-    else if (query.status) items = items.filter((n) => n.status === query.status)
+    if (query.status) items = items.filter((n) => adminManageStatus(n) === query.status)
     const keyword = query.keyword?.trim()
-    if (keyword) items = items.filter((n) => (n.title ?? '').includes(keyword) || (n.sourceRef ?? '').includes(keyword))
-    const start = (Math.max(1, query.page) - 1) * PAGE_SIZE
-    return { items: items.slice(start, start + PAGE_SIZE), total: items.length }
+    if (keyword)
+      items = items.filter((n) =>
+        [n.title, n.agency, n.ministry, n.sourceRef].some((text) => (text ?? '').includes(keyword)),
+      )
+    const start = (Math.max(1, query.page) - 1) * ADMIN_NOTICE_PAGE_SIZE
+    return { items: items.slice(start, start + ADMIN_NOTICE_PAGE_SIZE), total: items.length }
   }
 }
