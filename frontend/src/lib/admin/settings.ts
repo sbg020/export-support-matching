@@ -17,11 +17,13 @@ export interface FitWeightCheck {
   valid: boolean
 }
 
-export function checkFitWeights(weights: Record<string, number | null>): FitWeightCheck {
+/** current: 지금 쓰는 가중치. 그 값을 그대로 둔 칸은 0.05 단위가 아니어도 받는다 (예: 3개 요소 각 1/3) */
+export function checkFitWeights(weights: Record<string, number | null>, current: Record<string, number> = {}): FitWeightCheck {
   const fieldErrors: Record<string, string> = {}
   for (const [key, value] of Object.entries(weights)) {
     if (value === null || !Number.isFinite(value)) fieldErrors[key] = '값을 입력해 주세요.'
     else if (value < 0 || value > 1) fieldErrors[key] = '0.00에서 1.00 사이로 입력해 주세요.'
+    else if (current[key] !== undefined && Math.abs(current[key] - value) < 1e-9) continue
     else if (Math.abs(Math.round(value / FIT_WEIGHT_STEP) * FIT_WEIGHT_STEP - value) > 1e-9) {
       fieldErrors[key] = '0.05 단위로 입력해 주세요.'
     }

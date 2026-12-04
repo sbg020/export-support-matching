@@ -20,14 +20,14 @@ import { blankProgram } from './fixtures'
 
 const ctx: CompareContext = { asOf: '2030-06-30', profile: createEmptyProfile() }
 
-function fit(score: number, criteriaVersion = 'fit-v1'): FitScoreResult {
+function fit(score: number, criteriaVersion = 'fit-v1.1'): FitScoreResult {
   return {
     programId: 'x',
     score,
     baseScore: score,
     factors: [
-      { key: 'interest', label: '관심 분야 × 사업 분류 일치도', weight: 0.25, value: 1, contribution: 0.25, reason: '테스트' },
-      { key: 'industry', label: '제품·사업 내용 유사도', weight: 0.25, value: 0, contribution: 0, reason: '테스트' },
+      { key: 'interest', label: '관심 분야 × 사업 분류 일치도', weight: 1 / 3, value: 1, contribution: 1 / 3, reason: '테스트' },
+      { key: 'stage', label: '수출단계 × 사업 분류 일치도', weight: 1 / 3, value: 0, contribution: 0, reason: '테스트' },
     ],
     bonusAdjustment: 0,
     bonusApplied: [],
@@ -53,7 +53,7 @@ describe('행 분류', () => {
     const kind = (key: string) => rows.find((r) => r.key === key)
     expect(kind('period')?.kind).toBe('diff')
     expect(kind('source')?.kind).toBe('diff')
-    expect(kind('fit')).toMatchObject({ kind: 'same', sharedValue: '65점 (fit-v1 · 검증 전 시험값)' })
+    expect(kind('fit')).toMatchObject({ kind: 'same', sharedValue: '65점 (fit-v1.1 · 검증 전 시험값)' })
     expect(kind('stage')?.kind).toBe('same')
     expect(kind('settlement')?.kind).toBe('empty')
     expect(kind('reviews')?.kind).toBe('empty')
@@ -65,7 +65,7 @@ describe('행 분류', () => {
   })
 
   it('적합도 표기는 기준 버전을 따른다 (v1이면 v0 문구를 쓰지 않는다)', () => {
-    expect(fitScoreText(fit(55))).toBe('55점 (fit-v1 · 검증 전 시험값)')
+    expect(fitScoreText(fit(55))).toBe('55점 (fit-v1.1 · 검증 전 시험값)')
     expect(fitScoreText(fit(55, 'fit-v0'))).toBe('55점 (시험용 기준 v0 · 검증 전)')
     expect(fitScoreText(null)).toBeNull()
   })

@@ -2,6 +2,8 @@
  * 적합도 v1 (REVISION_05 §6). 신청 가능 탭 공고에만 점수를 보여 준다.
  * 최종 점수 = Σ(비중 × 요소값) / (계산된 요소의 비중 합) × 100, 반올림. 계산된 요소가 2개 미만이면 null.
  * 공고가 사업 분류를 여러 개 가지면 각 매칭표에서 가장 높은 값을 쓴다.
+ * 2026-12-04 '제품·사업 내용 유사도' 요소 삭제 (팀 라벨 50쌍 검증에서 사람 판단과 맞지 않음, docs/ml/fit_similarity_eval.md).
+ * 업종은 신청 자격(업종 조건)에서 확인한다. 남은 3개 요소: 관심 분야 · 수출단계 · 재무 원형.
  */
 import type { IsoDate } from '@/types/common'
 import type { CompanyProfile } from '@/types/profile'
@@ -27,55 +29,9 @@ import { ARCHETYPE_REFERENCE, assignCluster, specialRuleFor } from './archetypeR
 
 export const FIT_V1_ENGINE_VERSION = 'fit-1.0.0'
 
-/** 공고에서 업종 언급을 찾는 태그 단어 (정답세트 값사전의 업종 태그) */
-const INDUSTRY_WORDS: Record<string, string[]> = {
-  식품: ['식품', '농식품', 'K-Food', 'K-푸드', '푸드'], 농수산물: ['농수산', '농산물', '수산물', '수산식품'],
-  화장품: ['화장품', '뷰티'], 의료기기: ['의료기기'], '바이오·의약': ['바이오', '제약', '의약'], 'ICT·SW': ['ICT', '소프트웨어', 'SW'],
-  콘텐츠: ['콘텐츠'], 자동차부품: ['자동차부품', '자동차 부품', '자동차전장'], 기계: ['기계'], 신발: ['신발'], 안경: ['안경'],
-  승강기: ['승강기'], 해조류: ['해조류', '김 수출'], 인삼제품: ['인삼'],
-}
-
 export interface FitV1Context {
   diagnosis: ExportStageDiagnosis | null
-  /** 업종 조건이 없는 공고의 업종명·제품 × 공고 본문 글자 2-gram TF-IDF 코사인 유사도 (0~1). 계산할 수 없으면 없음 */
-  textSimilarity: Map<string, number>
   asOf: IsoDate | null
-}
-
-/** 공고 본문으로 쓰는 글: 제목·지원 대상·쉬운 설명·근거 문장 */
-export function noticeText(p: Program): string {
-  return [p.title, p.subProgramName, p.targetDescription, p.summaryEasy, ...(p.conditions ?? []).map((c) => c.evidence)]
-    .filter(Boolean)
-    .join('\n')
-}
-
-/** 공고가 언급한 업종 태그 (판정 조건의 업종 값 + 제목·지원 대상의 업종 단어). 없으면 [] */
-export function noticeIndustryTags(p: Program): string[] {
-  const tags = new Set<string>()
-  for (const c of p.conditions ?? []) {
-    if (c.kind !== '필수') continue
-    const expr = c.expr as { atom?: string; op?: string; value?: unknown }
-    if (expr.atom === 'industry' && expr.op === 'in' && Array.isArray(expr.value)) {
-      for (const v of expr.value) if (v !== '제조업') tags.add(String(v))
-    }
-  }
-  const text = [p.title, p.targetDescription].filter(Boolean).join(' ')
-  for (const [tag, words] of Object.entries(INDUSTRY_WORDS)) if (words.some((w) => text.includes(w))) tags.add(tag)
-  return [...tags]
-}
-
-export const INDUSTRY_IN_ELIGIBILITY = '업종 조건은 신청 자격에서 이미 확인함'
-
-/** 판정에 반영되는 업종 조건(A04, field=industry 또는 판정식 atom=industry)이 있는 공고인지 */
-export function hasIndustryCondition(p: Program): boolean {
-  const mentionsIndustry = (e: unknown): boolean => {
-    if (!e || typeof e !== 'object') return false
-    if (Array.isArray(e)) return e.some(mentionsIndustry)
-    const o = e as Record<string, unknown>
-    if (o.atom === 'industry') return true
-    return Object.values(o).some(mentionsIndustry)
-  }
-  return (p.conditions ?? []).some((c) => c.affectsVerdict && c.condType === 'A04' && (c.field === 'industry' || mentionsIndustry(c.expr)))
 }
 
 function factor(key: FitV1FactorKey, value: number | null, reason: string): FitFactorResult {
@@ -184,19 +140,7 @@ export function computeFitV1Factors(profile: CompanyProfile, program: Program, c
     out.push(factor('interest', hit.length > 0 ? 1 : 0, hit.length > 0 ? `관심 분야와 겹치는 분류: ${categoriesText(hit)}` : '관심 분야와 겹치는 사업 분류 없음'))
   }
 
-  // 2) 제품·사업 내용 유사도 (2026-12-03: 업종 조건이 있는 공고는 신청 자격에서 이미 확인하므로 다시 세지 않는다)
-  const hasCompanyText = Boolean(profile.industryName || profile.productName)
-  if (hasIndustryCondition(program)) {
-    out.push(factor('industry', null, INDUSTRY_IN_ELIGIBILITY))
-  } else if (!hasCompanyText) {
-    out.push(factor('industry', null, '업종명·제품을 입력하지 않아 제외'))
-  } else {
-    const sim = context.textSimilarity.get(program.id)
-    if (sim === undefined) out.push(factor('industry', null, '업종명·제품 설명이 짧아 유사도를 계산하지 못해 제외'))
-    else out.push(factor('industry', Math.round(sim * 1000) / 1000, `업종명·제품과 공고 본문의 글자 유사도 ${(sim * 100).toFixed(0)}%`))
-  }
-
-  // 3) 수출단계 × 사업 분류
+  // 2) 수출단계 × 사업 분류
   const stage: ExportStage | null = context.diagnosis?.stage ?? null
   if (stage === null) {
     out.push(factor('stage', null, '수출액을 입력하지 않아 제외'))
@@ -215,7 +159,7 @@ export function computeFitV1Factors(profile: CompanyProfile, program: Program, c
     out.push(factor('stage', best, `수출단계 ${optionLabel(EXPORT_STAGE_OPTIONS, stage)} × ${categoryName(bestCat)} = ${STAGE_CATEGORY_MATRIX[bestCat][stage]}`))
   }
 
-  // 4) 재무 원형 × 사업 분류 (기준표 v4, 수출단계별 군집)
+  // 3) 재무 원형 × 사업 분류 (기준표 v4, 수출단계별 군집)
   const finance = financeArchetype(profile, stage)
   if (finance.reason === '재무 미입력') {
     // 재무제표 금액을 입력하지 않은 기업은 재무 요소 0점 (기업 프로필 ② 기업 규모에서 선택 입력)

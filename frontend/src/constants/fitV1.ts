@@ -4,28 +4,26 @@
  */
 import type { ExportStage, SupportCategoryCode } from '@/types/program'
 
-export const FIT_V1_VERSION = 'fit-v1'
+export const FIT_V1_VERSION = 'fit-v1.1'
 export const FIT_V1_MAPPING_VERSIONS = ['stage-category-v1', 'archetype-category-v1']
 export const FIT_V1_STATUS_LABEL = '검증 전 시험값'
-/** 제품·사업 내용 유사도 검증 (docs/ml/fit_similarity_eval.md, 2026-12-04) */
-export const CONTENT_SIMILARITY_CHECK_NOTE =
-  '제품·사업 내용 유사도는 팀이 기업·공고 50쌍에 매긴 관련도와 비교했을 때 글자 유사도와 로컬 임베딩 3종 모두 거의 맞지 않았습니다(AUC 0.41~0.56). 임베딩이 더 낫다는 근거가 없어 글자 유사도를 유지하며, 이 요소는 참고값으로 봅니다.'
+/** 제품·사업 내용 유사도 삭제 (docs/ml/fit_similarity_eval.md, 2026-12-04) */
+export const CONTENT_SIMILARITY_REMOVED_NOTE =
+  "'제품·사업 내용 유사도'는 팀이 기업·공고 50쌍에 매긴 관련도와 비교했을 때 글자 유사도와 로컬 임베딩 3종 모두 거의 맞지 않아(AUC 0.41~0.56) 2026-12-04 적합도에서 뺐습니다. 업종은 신청 자격(업종 조건)에서 확인합니다."
 export const FINANCE_ASSUMPTION_NOTE =
   '재무 원형과 지원 분야의 연결은 실증 근거가 아니라 선행연구에 기반한 가정이므로, 이용 데이터가 쌓이면 보정합니다.'
 
-/** 4개 요소 (가점 요소는 2026-11 삭제) */
-export type FitV1FactorKey = 'interest' | 'industry' | 'stage' | 'finance'
+/** 3개 요소 (가점 요소는 2026-11, 제품·사업 내용 유사도는 2026-12-04 삭제). 비중은 같게 나눈다 */
+export type FitV1FactorKey = 'interest' | 'stage' | 'finance'
 
 export const FIT_V1_WEIGHTS: Record<FitV1FactorKey, number> = {
-  interest: 0.25,
-  industry: 0.25,
-  stage: 0.25,
-  finance: 0.25,
+  interest: 1 / 3,
+  stage: 1 / 3,
+  finance: 1 / 3,
 }
 
 export const FIT_V1_LABEL: Record<FitV1FactorKey, string> = {
   interest: '관심 분야 × 사업 분류 일치도',
-  industry: '제품·사업 내용 유사도',
   stage: '수출단계 × 사업 분류 일치도',
   finance: '재무 원형 × 사업 분류 일치도',
 }

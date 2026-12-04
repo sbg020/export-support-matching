@@ -253,6 +253,13 @@ describe('기준·설정과 수집 필터 입력 검증 (§8.4·§12)', () => {
     expect(checkFitWeights({ interest: 1.2, stage: null, text: 0 })).toMatchObject({ sum: null, valid: false })
   })
 
+  it('가중치: 지금 쓰는 값(3개 요소 각 1/3)을 그대로 둔 칸은 0.05 단위가 아니어도 받는다 (2026-12-04)', () => {
+    const third = { interest: 1 / 3, stage: 1 / 3, finance: 1 / 3 }
+    expect(checkFitWeights({ ...third }, third)).toMatchObject({ sum: 1, valid: true, fieldErrors: {} })
+    expect(checkFitWeights({ ...third }).valid).toBe(false)
+    expect(checkFitWeights({ ...third, interest: 0.34 }, third).fieldErrors).toMatchObject({ interest: '0.05 단위로 입력해 주세요.' })
+  })
+
   it('키워드: 1~20자, 중복 제거, 최대 50개', () => {
     expect(normalizeKeywords([' 수출 ', '해외', '수출', ''])).toEqual({ keywords: ['수출', '해외'], rejected: [] })
     const long = '가'.repeat(21)

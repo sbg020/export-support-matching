@@ -21,9 +21,8 @@ import { CONDITION_TYPE_NAME, CONDITION_TYPE_STEP, PER_NOTICE_TYPES } from '@/co
 import { diagnoseExportStage } from './diagnosis'
 import { classifyTabs, noConditionsTab, type ConditionAnswer, type ConditionOutcome, type EngineProfile, type TabResult } from './eligibilityV3'
 import { toEngineProfile } from './engineProfile'
-import { computeFitV1Factors, evaluateFitV1, hasIndustryCondition, noticeText } from './fitV1'
+import { computeFitV1Factors, evaluateFitV1 } from './fitV1'
 import { evaluateOpportunityCost } from './opportunityCost'
-import { normalizeText, similarity } from './textSimilarity'
 
 export const ELIGIBILITY_V3_VERSION = 'eligibility-3.0.0'
 
@@ -149,15 +148,8 @@ export function evaluateAll(
     tabs.set(program.id, classifyTabs(program.conditions, engineProfile, program.id, program.parentId, answers))
   }
 
-  // 업종 조건이 없는 신청 가능 공고: 기업 업종명·제품 설명과 공고 본문의 글자 유사도 (0~1, 제품·사업 내용 유사도)
-  const companyText = [profile.industryName, profile.productName].filter(Boolean).join(' ')
-  const textTargets = programs.filter((p) => tabs.get(p.id)?.tab === 'eligible' && !hasIndustryCondition(p))
-  const textSimilarity = new Map<string, number>()
-  if (normalizeText(companyText).length >= 2 && textTargets.length > 0) {
-    const sims = similarity(companyText, textTargets.map(noticeText))
-    textTargets.forEach((p, i) => textSimilarity.set(p.id, Math.max(0, Math.min(1, sims[i] ?? 0))))
-  }
-  const fitContext = { diagnosis, textSimilarity, asOf: context.asOf }
+  // 적합도 v1.1: 관심 분야 · 수출단계 · 재무 원형 (2026-12-04 제품·사업 내용 유사도 삭제)
+  const fitContext = { diagnosis, asOf: context.asOf }
 
   const byId = new Map<string, ProgramEvaluation>()
   for (const program of programs) {

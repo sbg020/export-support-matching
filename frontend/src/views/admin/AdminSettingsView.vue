@@ -18,7 +18,7 @@ import {
   ARCHETYPE_CATEGORY,
   ARCHETYPE_GUIDE,
   FINANCE_ASSUMPTION_NOTE,
-  CONTENT_SIMILARITY_CHECK_NOTE,
+  CONTENT_SIMILARITY_REMOVED_NOTE,
   FIT_V1_LABEL,
   FIT_V1_MAPPING_VERSIONS,
   FIT_V1_STATUS_LABEL,
@@ -59,7 +59,7 @@ const exportYear = computed(() =>
 /* 적합도 가중치 v1 (REVISION_05 §6.4) */
 const FIT_KEYS = Object.keys(FIT_V1_WEIGHTS) as FitV1FactorKey[]
 const weights = reactive<Record<FitV1FactorKey, number | null>>({ ...FIT_V1_WEIGHTS })
-const weightCheck = computed(() => checkFitWeights({ ...weights }))
+const weightCheck = computed(() => checkFitWeights({ ...weights }, FIT_V1_WEIGHTS))
 function onWeightInput(key: FitV1FactorKey, event: Event) {
   const raw = (event.target as HTMLInputElement).value
   weights[key] = raw.trim() === '' ? null : Number(raw)
@@ -138,7 +138,7 @@ function downloadStrategyTemplate() {
       <SectionCard
         title="적합도 가중치"
         heading-id="settings-fit-title"
-        :description="`가중치 버전 ${FIT_V1_VERSION} · ${FIT_V1_STATUS_LABEL} · 4개 요소 각 25% (가점 요소 삭제) · 업종 조건이 있는 공고는 제품·사업 내용 유사도를 빼고 계산 (업종은 신청 자격에서 확인)`"
+        :description="`가중치 버전 ${FIT_V1_VERSION} · ${FIT_V1_STATUS_LABEL} · 3개 요소 각 1/3 (가점 요소·제품·사업 내용 유사도 삭제, 업종은 신청 자격에서 확인)`"
       >
         <AdminTable label="적합도 가중치" :columns="['항목', '현재 가중치', '바꿀 가중치']" :row-count="FIT_KEYS.length">
           <tr v-for="key in FIT_KEYS" :key="key">
@@ -179,7 +179,7 @@ function downloadStrategyTemplate() {
         />
 
         <p class="fs-sm text-muted-strong mt-2 mb-0">{{ FINANCE_ASSUMPTION_NOTE }}</p>
-        <p class="fs-sm text-muted-strong mt-2 mb-0">{{ CONTENT_SIMILARITY_CHECK_NOTE }}</p>
+        <p class="fs-sm text-muted-strong mt-2 mb-0">{{ CONTENT_SIMILARITY_REMOVED_NOTE }}</p>
 
         <h3 class="settings-subtitle">수출단계 × 사업 분류 매칭표 ({{ FIT_V1_MAPPING_VERSIONS[0] }})</h3>
         <AdminTable

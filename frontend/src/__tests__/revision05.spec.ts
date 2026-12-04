@@ -145,9 +145,9 @@ describe('메인 랜딩페이지', () => {
 
   it('적합도 카드는 코드의 실제 가중치를 보여 준다', () => {
     const values = wrapper.findAll('.ui-fit__value').map((v) => v.text())
-    // 적합도 v1 (2026-11 가점 요소 삭제): 관심 분야 · 업종 · 수출단계 · 재무 각 25%
+    // 적합도 v1.1 (2026-11 가점 요소 삭제, 2026-12-04 제품·사업 내용 유사도 삭제): 관심 분야 · 수출단계 · 재무 각 1/3
     expect(values).toEqual(Object.values(FIT_V1_WEIGHTS).map((w) => w.toFixed(2)))
-    expect(values).toEqual(['0.25', '0.25', '0.25', '0.25'])
+    expect(values).toEqual(['0.33', '0.33', '0.33'])
     expect(wrapper.text()).toContain(FIT_V1_VERSION)
   })
 
