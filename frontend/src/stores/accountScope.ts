@@ -8,6 +8,7 @@
  * - 초기화(resetTestAccountData)는 테스트 계정 키만 테스트 프로필 값으로 다시 덮어쓴다.
  * - 시연 계정은 서버가 준 프로필 이름(user.profile)으로 넣을 프로필을 고른다. 'efuture' = 시연용 기업 '이퓨쳐'(USER).
  *   임시 기록(나의 사업 관리·서류함)은 계정마다 따로 둔다: TEST = testAccountRecords.ts, 이퓨쳐 = efutureAccountRecords.ts.
+ *   'user2'~'user8' = 실제 지원 사례 시연 계정 USER2~USER8 (caseAccountProfiles.ts). 임시 기록은 넣지 않는다(빈 목록).
  * - 임시 기록 표시 키는 v2다(2026-11-28 기록 보완). v2 표시가 없으면 한 번 새 기록으로 바꾸고 표시를 남긴다.
  */
 import type { CompanyProfile } from '@/types/profile'
@@ -17,6 +18,7 @@ import { createEfutureCommonChecks, createEfutureProfile } from '@/data/efutureA
 import { createTestAccountCommonChecks, createTestAccountProfile } from '@/data/testAccountProfile'
 import { createTestAccountDocuments, createTestAccountRecords } from '@/data/testAccountRecords'
 import { createEfutureDocuments, createEfutureRecords } from '@/data/efutureAccountRecords'
+import { CASE_ACCOUNT_KEYS, createCaseCommonChecks, createCaseProfile } from '@/data/caseAccountProfiles'
 import type { ApplicationRecord, DocumentRecord } from '@/types/tracking'
 import { getLocalStorage } from '@/lib/storage'
 import { scopeOfUser, scopedStorageKey, type StorageScope } from '@/lib/storageScope'
@@ -49,6 +51,12 @@ const DEMO_SEEDS: Record<string, AccountSeed> = {
     records: createEfutureRecords,
     documents: createEfutureDocuments,
   },
+  ...Object.fromEntries(
+    CASE_ACCOUNT_KEYS.map((key): [string, AccountSeed] => [
+      key,
+      { profile: () => createCaseProfile(key), commonChecks: createCaseCommonChecks, records: () => [], documents: () => [] },
+    ]),
+  ),
 }
 
 /** 지금 범위의 시연 값 (초기화에 쓴다) */
@@ -98,7 +106,7 @@ export function applyAccountScope(user: { id: string; role: string; profile?: st
   if (seed) seedTestAccountRecordsOnce(scope, seed)
 }
 
-/** 테스트 계정의 기업 프로필과 직접 확인 답을 그 계정의 처음 값(TEST 또는 이퓨쳐)으로 다시 덮어쓴다. 테스트 계정이 아니면 false */
+/** 테스트 계정의 기업 프로필과 직접 확인 답을 그 계정의 처음 값(TEST·이퓨쳐·USER2~8)으로 다시 덮어쓴다. 테스트 계정이 아니면 false */
 export function resetTestAccountData(): boolean {
   const profile = useProfileStore()
   if (profile.state.scope.kind !== 'test-account') return false

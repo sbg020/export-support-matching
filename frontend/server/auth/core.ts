@@ -10,6 +10,8 @@
  * - 역할 (REVISION_05 §7.1): 운영자 계정 OPS_LOGIN_ID·OPS_LOGIN_PASSWORD = admin(관리자 영역 /admin),
  *   DEMO_LOGIN_*(ADMIN) = member(일반 사용자로 둔다), TEST_LOGIN_* = test(일반 기업 회원 권한),
  *   EFUTURE_LOGIN_*(USER) = test(시연용 기업 '이퓨쳐', 일반 기업 회원 권한. 기업 프로필만 다르다).
+ * - 실제 지원 사례 시연 계정 USER2~USER8 (2026-12-04): 아이디는 아래 CASE_ACCOUNT_IDS, 비밀번호는 7개 계정이 함께 쓰는
+ *   CASE_LOGIN_PASSWORD 환경변수. 역할 test, 프로필 이름 = 아이디 소문자(user2~user8). 환경변수가 없으면 이 7개 계정만 로그인할 수 없다.
  *   관리자 데이터를 다루는 서버 함수는 세션 주체의 역할을 다시 확인하고 관리자가 아니면 403을 돌려준다.
  */
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
@@ -25,7 +27,7 @@ export type AuthEnv = Record<string, string | undefined>
 export type AccountRole = 'admin' | 'test' | 'member'
 
 /** 시연 계정이 처음 로그인할 때 넣을 기업 프로필 (브라우저 src/data의 프로필 이름). 없으면 역할의 기본값 */
-export type DemoProfileKey = 'efuture'
+export type DemoProfileKey = 'efuture' | CaseProfileKey
 
 export interface AuthAccount {
   loginId: string
@@ -44,6 +46,11 @@ export interface SessionPayload {
   iat: number
   exp: number
 }
+
+/** 실제 지원 사례 시연 계정 아이디 (비밀번호는 CASE_LOGIN_PASSWORD 하나를 함께 쓴다) */
+export const CASE_ACCOUNT_IDS = ['USER2', 'USER3', 'USER4', 'USER5', 'USER6', 'USER7', 'USER8'] as const
+export type CaseProfileKey = Lowercase<(typeof CASE_ACCOUNT_IDS)[number]>
+export const CASE_PASSWORD_ENV = 'CASE_LOGIN_PASSWORD'
 
 const ACCOUNT_ENV: { role: AccountRole; id: string; password: string; demoProfile?: DemoProfileKey }[] = [
   { role: 'admin', id: 'OPS_LOGIN_ID', password: 'OPS_LOGIN_PASSWORD' },
@@ -64,6 +71,14 @@ export function readAuthConfig(env: AuthEnv): AuthConfig | null {
     // 아이디가 겹치면 먼저 설정된 계정만 쓴다 (운영자 → 데모 → 테스트 → 이퓨쳐 순)
     if (accounts.some((a) => a.loginId === loginId)) continue
     accounts.push({ loginId, password, role: names.role, ...(names.demoProfile ? { demoProfile: names.demoProfile } : {}) })
+  }
+  // 실제 지원 사례 시연 계정 USER2~USER8 (이미 다른 계정이 같은 아이디를 쓰면 그 계정을 둔다)
+  const casePassword = env[CASE_PASSWORD_ENV] ?? ''
+  if (casePassword !== '') {
+    for (const loginId of CASE_ACCOUNT_IDS) {
+      if (accounts.some((a) => a.loginId === loginId)) continue
+      accounts.push({ loginId, password: casePassword, role: 'test', demoProfile: loginId.toLowerCase() as CaseProfileKey })
+    }
   }
   if (accounts.length === 0) return null
   return { accounts, secret }
