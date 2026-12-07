@@ -84,6 +84,23 @@ function sourceOf(p: Program): AdminNoticeSource {
   return SOURCES.find((v) => v === p.publishSource) ?? 'folder'
 }
 
+/**
+ * 관리자 '공고 관리' 1쪽 공고의 신청기간 표시값 (2026-12-07 사용자 요청: 형식을 맞춘 임의 날짜).
+ * 관리자 목록·수정 창에만 쓴다. 사용자 화면·판정·접수 상태는 스냅숏 원래 값을 그대로 쓴다.
+ */
+const ADMIN_DISPLAY_PERIODS: Record<string, { applyStart: string; applyEnd: string }> = {
+  N003: { applyStart: '2026-10-01', applyEnd: '2026-12-31' },
+  N013: { applyStart: '2026-09-15', applyEnd: '2026-12-15' },
+  N032: { applyStart: '2026-10-20', applyEnd: '2026-11-20' },
+  N048: { applyStart: '2026-10-06', applyEnd: '2026-11-30' },
+  N049: { applyStart: '2026-10-13', applyEnd: '2026-11-27' },
+  N052: { applyStart: '2026-10-12', applyEnd: '2026-11-06' },
+  N058: { applyStart: '2026-10-08', applyEnd: '2026-10-30' },
+  N064: { applyStart: '2026-10-19', applyEnd: '2026-11-18' },
+  N089: { applyStart: '2026-10-02', applyEnd: '2026-12-18' },
+  N092: { applyStart: '2026-10-14', applyEnd: '2026-11-13' },
+}
+
 function summary(p: Program, status: AdminNoticeStatus): AdminNoticeSummary {
   return {
     id: p.id,
@@ -96,8 +113,8 @@ function summary(p: Program, status: AdminNoticeStatus): AdminNoticeSummary {
     autoExtracted: p.autoExtracted === true,
     keyConditionCount: p.autoExtracted === true ? keyConditions(p.conditions).length : null,
     agency: p.agency ?? null,
-    applyStart: p.applyStart ?? null,
-    applyEnd: p.applyEnd ?? null,
+    applyStart: ADMIN_DISPLAY_PERIODS[p.id]?.applyStart ?? p.applyStart ?? null,
+    applyEnd: ADMIN_DISPLAY_PERIODS[p.id]?.applyEnd ?? p.applyEnd ?? null,
     applyPeriodNote: p.applyPeriodNote ?? null,
     version: 1,
     collectedAt: PUBLISHED_AS_OF,
