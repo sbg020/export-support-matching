@@ -29,6 +29,7 @@ import { useAuth } from '@/stores/authStore'
 import { useToast } from '@/stores/toastStore'
 import { statusLabel } from '@/constants/applicationStatus'
 import { CONDITION_TYPE_NAME } from '@/constants/conditionTypes'
+import { AUTO_EXTRACTED_INELIGIBLE_NOTE } from '@/lib/keyConditions'
 import DataValue from '@/components/common/DataValue.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import FitBreakdownTable from './FitBreakdownTable.vue'
@@ -150,6 +151,7 @@ async function saveInterested() {
     <p v-if="tabLine" class="rec-card__tab-line" :class="`is-${tab?.tab}`">
       <span class="rec-card__tab-line-label">{{ tab?.tab === 'ineligible' ? '불가 사유' : '확인할 조건' }}</span>
       {{ tabLine }}
+      <span v-if="program.autoExtracted && tab?.tab === 'ineligible'" class="rec-card__auto-note">{{ AUTO_EXTRACTED_INELIGIBLE_NOTE }}</span>
     </p>
 
     <dl class="rec-card__facts">
@@ -238,6 +240,13 @@ async function saveInterested() {
 .rec-card__tab-line.is-ineligible {
   border-left-color: var(--color-danger);
   background: var(--color-danger-soft);
+}
+
+.rec-card__auto-note {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: var(--color-text);
 }
 
 .rec-card__tab-line-label {

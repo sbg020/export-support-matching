@@ -14,6 +14,7 @@ import type { ConditionResult } from '@/types/results'
 import type { ProgramEvaluation } from '@/lib/engine/evaluateAll'
 import type { ConditionOutcome } from '@/lib/engine/eligibilityV3'
 import { CONDITION_TYPE_NAME, PER_NOTICE_TYPES } from '@/constants/conditionTypes'
+import { AUTO_EXTRACTED_INELIGIBLE_NOTE } from '@/lib/keyConditions'
 import { useSelfChecks } from '@/stores/selfCheckStore'
 import { useApplicationStore } from '@/stores/applicationStore'
 import { useToast } from '@/stores/toastStore'
@@ -99,6 +100,7 @@ function labels(o: ConditionOutcome): [string, string] {
     <!-- 신청 불가: 근거 -->
     <section v-if="tab.tab === 'ineligible'" class="tab-panel__block" aria-labelledby="tp-fail">
       <h3 id="tp-fail" class="tab-panel__title">신청할 수 없는 근거</h3>
+      <p v-if="program.autoExtracted" class="fs-sm mb-2">{{ AUTO_EXTRACTED_INELIGIBLE_NOTE }}</p>
       <ul class="cond-list">
         <li v-for="(group, gi) in failGroups" :key="gi" class="cond is-unmet">
           <p v-if="group.length > 1" class="cond__group-note">아래 중 하나도 해당하지 않음</p>

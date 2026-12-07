@@ -22,6 +22,7 @@ import type {
 } from '@/types/admin'
 import { EmptyAdminRepository } from './emptyAdminRepository'
 import { ADMIN_NOTICE_PAGE_SIZE, adminManageStatus } from '@/constants/adminOptions'
+import { keyConditions } from '@/lib/keyConditions'
 import { PUBLISHED_AS_OF, loadPublishedSnapshot } from '../publishedProgramRepository'
 
 
@@ -92,6 +93,8 @@ function summary(p: Program, status: AdminNoticeStatus): AdminNoticeSummary {
     status,
     receptionStatus: p.receptionStatus ?? null,
     ministry: p.ministry ?? null,
+    autoExtracted: p.autoExtracted === true,
+    keyConditionCount: p.autoExtracted === true ? keyConditions(p.conditions).length : null,
     agency: p.agency ?? null,
     applyStart: p.applyStart ?? null,
     applyEnd: p.applyEnd ?? null,
@@ -181,6 +184,13 @@ export class SnapshotAdminRepository extends EmptyAdminRepository {
       labels: { supportCategories: p.supportCategories ?? [], targetExportStages: [], summaryEasy: p.summaryEasy ?? null },
       memo: null,
     }
+  }
+
+  override async getNoticeConditions(id: string): Promise<NoticeCondition[]> {
+    const [published, review] = await Promise.all([loadPublishedSnapshot(), loadAdminReview()])
+    const notice =
+      (published.notices as unknown as Program[]).find((p) => p.id === id) ?? review.items.find((r) => r.notice.id === id)?.notice
+    return notice?.conditions ?? []
   }
 
   override async listNotices(query: AdminNoticeQuery = { source: null, status: null, keyword: null, page: 1 }): Promise<AdminNoticeList> {

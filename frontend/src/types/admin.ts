@@ -20,6 +20,10 @@ export interface AdminNoticeSummary {
   receptionStatus: ReceptionStatus | null
   /** 소관 부처 */
   ministry: string | null
+  /** 자동 추출 공고인지 (검수 전 배지·핵심 조건 확인 대상) */
+  autoExtracted: boolean
+  /** 핵심 조건(자동 추출 · 판정 사용 · atom 포함) 수. 자동 추출 공고가 아니면 null (lib/keyConditions.ts) */
+  keyConditionCount: number | null
   /** 수행기관 */
   agency: string | null
   applyStart: IsoDateTime | null

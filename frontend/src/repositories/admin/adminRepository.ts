@@ -20,6 +20,7 @@ import type {
   UploadKind,
   UploadRecord,
 } from '@/types/admin'
+import type { NoticeCondition } from '@/types/program'
 
 export type AdminSourceStatus = { kind: 'not-connected' } | { kind: 'api'; baseUrl: string }
 
@@ -38,6 +39,8 @@ export interface AdminRepository {
   listReviewQueue(): Promise<AdminNoticeSummary[]>
   getReviewItem(id: string): Promise<ReviewItem | null>
   listNotices(query: AdminNoticeQuery): Promise<AdminNoticeList>
+  /** 공고의 신청 자격 조건 (핵심 조건 확인용). 없으면 [] */
+  getNoticeConditions(id: string): Promise<NoticeCondition[]>
   listDuplicateGroups(): Promise<DuplicateGroup[]>
   listNoticeVersions(id: string): Promise<NoticeVersion[]>
   getCriteriaSettings(): Promise<CriteriaSettings | null>

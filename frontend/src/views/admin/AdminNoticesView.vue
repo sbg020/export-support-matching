@@ -3,6 +3,7 @@
  * 공고 관리 (2026-12-04). 관리자 탭 두 개 중 두 번째.
  * 구분(전체·검수 대기·게시·마감)·검색·쪽 번호는 주소 쿼리(status, q, page)와 맞물리고 실제로 동작한다. 한 쪽에 10건.
  * 열: 공고명 · 수행기관 · 신청기간 · 상태 · 수정. '수정'은 공고 정보를 대화상자로 열고, 저장은 저장소 연결 후.
+ * 자동 추출 공고는 공고명 옆에 '핵심 조건 N개' 배지, 수정 대화상자에 '핵심 조건 확인'(2026-12-07, 이 화면에서만 표시).
  */
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -15,6 +16,9 @@ import StatusBadge from '@/components/common/StatusBadge.vue'
 import AppModal from '@/components/common/AppModal.vue'
 import AdminTable from '@/components/admin/AdminTable.vue'
 import StoreButton from '@/components/admin/StoreButton.vue'
+import KeyConditionReview from '@/components/admin/KeyConditionReview.vue'
+import type { KeyConditionDecision } from '@/lib/keyConditions'
+import type { NoticeCondition } from '@/types/program'
 import type { BadgeTone } from '@/components/common/types'
 import {
   ADMIN_MANAGE_STATUS_LABEL,
@@ -121,8 +125,21 @@ const editOpen = computed({
   },
 })
 const draft = ref({ title: '', agency: '', applyStart: '', applyEnd: '' })
+/** 핵심 조건 확인: 연 공고의 조건과, 조건별로 고른 결과 (저장소가 없어 이 화면에서만 유지) */
+const editConditions = shallowRef<NoticeCondition[]>([])
+const decisions = ref<Record<string, KeyConditionDecision>>({})
+function decide(condId: string, decision: KeyConditionDecision | null) {
+  const next = { ...decisions.value }
+  if (decision) next[condId] = decision
+  else delete next[condId]
+  decisions.value = next
+}
 function openEdit(n: AdminNoticeSummary) {
   editing.value = n
+  editConditions.value = []
+  void adminRepository.getNoticeConditions(n.id).then((conditions) => {
+    if (editing.value?.id === n.id) editConditions.value = conditions
+  })
   draft.value = {
     title: n.title ?? '',
     agency: n.agency ?? n.ministry ?? '',
@@ -171,7 +188,15 @@ function openEdit(n: AdminNoticeSummary) {
         empty-description="구분이나 검색어를 바꿔 보세요."
       >
         <tr v-for="notice in list.items" :key="notice.id">
-          <th scope="row" class="col-title"><DataValue :value="notice.title" missing-label="공고명 없음" /></th>
+          <th scope="row" class="col-title">
+            <DataValue :value="notice.title" missing-label="공고명 없음" />
+            <StatusBadge
+              v-if="notice.autoExtracted && notice.keyConditionCount !== null"
+              :label="`핵심 조건 ${notice.keyConditionCount}개`"
+              size="sm"
+              class="ms-2"
+            />
+          </th>
           <td><DataValue :value="notice.agency ?? notice.ministry" /></td>
           <td class="col-period"><DataValue :value="periodText(notice)" /></td>
           <td><StatusBadge v-bind="statusBadge(notice)" size="sm" /></td>
@@ -214,7 +239,7 @@ function openEdit(n: AdminNoticeSummary) {
       </nav>
     </SectionCard>
 
-    <AppModal v-model:open="editOpen" title="공고 수정" description="공고 정보를 고친 뒤 저장합니다.">
+    <AppModal v-model:open="editOpen" title="공고 수정" description="공고 정보를 고친 뒤 저장합니다." size="lg">
       <form v-if="editing" class="edit-form" @submit.prevent>
         <div>
           <label for="edit-title" class="form-label">공고명</label>
@@ -236,6 +261,7 @@ function openEdit(n: AdminNoticeSummary) {
         </div>
         <p class="edit-form__status">상태: <StatusBadge v-bind="statusBadge(editing)" size="sm" /></p>
       </form>
+      <KeyConditionReview v-if="editing" :conditions="editConditions" :decisions="decisions" class="mt-4" @decide="decide" />
       <template #footer>
         <button type="button" class="btn btn-secondary" @click="editOpen = false">닫기</button>
         <StoreButton label="저장" variant="primary" quiet-reason />

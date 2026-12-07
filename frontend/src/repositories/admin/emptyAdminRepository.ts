@@ -12,6 +12,7 @@ import type {
   ReviewItem,
   UploadRecord,
 } from '@/types/admin'
+import type { NoticeCondition } from '@/types/program'
 import type { AdminRepository, AdminSourceStatus } from './adminRepository'
 
 /** 저장소가 연결되지 않았을 때 쓰기 메서드가 던지는 오류. 성공을 흉내 내지 않는다 */
@@ -69,6 +70,11 @@ export class EmptyAdminRepository implements AdminRepository {
   async listNotices(query?: AdminNoticeQuery): Promise<AdminNoticeList> {
     void query
     return { items: [], total: null }
+  }
+
+  async getNoticeConditions(id?: string): Promise<NoticeCondition[]> {
+    void id
+    return []
   }
 
   async listDuplicateGroups(): Promise<DuplicateGroup[]> {
