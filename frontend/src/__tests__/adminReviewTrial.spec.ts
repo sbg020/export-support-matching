@@ -30,8 +30,8 @@ describe('운영 확인용 검수 대기', () => {
     expect((await repo.getDashboard()).pendingReview).toBe(5)
   })
 
-  it('사용자 화면이 읽는 게시 공고는 그대로다 (339건, RV- 없음)', () => {
-    expect(published.notices).toHaveLength(339)
+  it('사용자 화면이 읽는 게시 공고는 그대로다 (347건, RV- 없음)', () => {
+    expect(published.notices).toHaveLength(347)
     expect(published.notices.some((n) => n.id.startsWith('RV-'))).toBe(false)
   })
 })

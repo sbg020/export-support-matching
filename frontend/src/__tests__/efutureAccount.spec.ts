@@ -81,7 +81,7 @@ describe('이퓨쳐 재무 비율·수출단계·재무 원형', () => {
     expect(financeArchetype(p, 'growth').clusterName).toBe('성장 고성장·고수익 스타형')
   })
 
-  it('게시 공고 339건에 대해 판정·적합도를 계산한다 (재무 요소 포함)', async () => {
+  it('게시 공고 347건에 대해 판정·적합도를 계산한다 (재무 요소 포함)', async () => {
     const programs = (await loadPublishedSnapshot()).notices.map((raw) => normalizeProgram(raw))
     const set = evaluateAll(programs, p, { asOf: SITE_TODAY, selfChecks: { common: createEfutureCommonChecks(), programs: {} } })
     const counts = { eligible: 0, 'needs-check': 0, ineligible: 0 }
@@ -90,7 +90,8 @@ describe('이퓨쳐 재무 비율·수출단계·재무 원형', () => {
     // 2026-10-20 게시 공고 339건 기준 (2026-12-01 정답세트 P151~P300이 같은 공고문의 N번호 147건을 대체한 뒤): 신청 가능 43 · 확인 필요 77 · 신청 불가 219
     // 2026-12-03 자동 추출 공고를 eligibility_v2로 다시 추출한 뒤: N052·N123·N127·N190 확인 필요→신청 불가,
     // N164 확인 필요→신청 가능, N181 신청 가능→확인 필요 (docs/ml/embedding_comparison.md, revision_05_inventory §27)
-    expect(counts).toEqual({ eligible: 43, 'needs-check': 73, ineligible: 223 })
+    // 2026-12-07 실제 지원 사례 공고 N203~N210 추가(347건, N203·N207·N208·N209 수동 보정): 확인 필요 73→79, 신청 불가 223→225
+    expect(counts).toEqual({ eligible: 43, 'needs-check': 79, ineligible: 225 })
     expect(withFinance.length).toBe(counts.eligible)
     console.info('[이퓨쳐] 탭별 공고 수', counts)
   })
