@@ -134,7 +134,7 @@ const resultCountFormat = (n: number) => `${n}건`
     </form>
 
     <div class="browser__layout">
-      <aside class="browser__filters surface-card d-none d-lg-block" aria-label="공고 필터">
+      <aside class="browser__filters surface-card d-none d-lg-block" aria-label="공고 필터" data-demo-highlight="program-filters">
         <ProgramFilters
           :query="filters.query.value"
           :id-prefix="`${idPrefix}-desktop`"

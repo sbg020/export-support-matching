@@ -113,7 +113,7 @@ async function saveInterested() {
 </script>
 
 <template>
-  <article class="rec-card surface-card" :aria-labelledby="titleId">
+  <article class="rec-card surface-card" :aria-labelledby="titleId" :data-program-id="program.id">
     <div class="rec-card__head">
       <div class="rec-card__main">
         <h3 :id="titleId" class="rec-card__title">

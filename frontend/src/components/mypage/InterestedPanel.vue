@@ -35,7 +35,7 @@ const countText = (n: number | undefined) => (n === undefined ? null : `${n}건`
       <StatTile label="신청 가능" :value="countText(stats?.eligible)" :icon="IconCircleCheck" tone="neutral" />
     </div>
 
-    <SectionCard title="저장한 사업 목록" heading-id="saved-list-title" :icon="IconBookmark">
+    <SectionCard title="저장한 사업 목록" heading-id="saved-list-title" :icon="IconBookmark" data-demo-highlight="saved-list">
       <EmptyState
         v-if="records.length === 0"
         :icon="IconBookmark"

@@ -88,7 +88,7 @@ function documentsOfType(type: DocumentType) {
         <StatTile label="사업과 연결된 서류" :value="count(linkedCount)" :icon="IconLink" tone="secondary" />
       </div>
 
-      <SectionCard title="내 서류" heading-id="doc-records-title" :icon="IconFolder" flush>
+      <SectionCard title="내 서류" heading-id="doc-records-title" :icon="IconFolder" flush data-demo-highlight="my-documents">
         <EmptyState
           v-if="!hasDocuments"
           :icon="IconFolder"

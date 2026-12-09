@@ -7,6 +7,7 @@ import MobileNavDrawer from '@/components/layout/MobileNavDrawer.vue'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
 import ToastRegion from '@/components/common/ToastRegion.vue'
 import AssistantWidget from '@/components/assistant/AssistantWidget.vue'
+import DemoHighlight from '@/components/common/DemoHighlight.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -41,6 +42,8 @@ router.afterEach((to, from) => {
   </div>
   <MobileNavDrawer v-model:open="menuOpen" :variant="adminLayout ? 'admin' : 'user'" />
   <ToastRegion />
+  <!-- 발표 시연용 Enter 키 강조 박스 (정해진 화면에서만 동작) -->
+  <DemoHighlight />
   <!-- 공고 도우미: 로그인한 사용자 화면에만 (REVISION_05 §8) -->
   <AssistantWidget v-if="!adminLayout" />
 </template>
