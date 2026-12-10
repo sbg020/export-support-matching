@@ -414,7 +414,7 @@ const problems = [
 }
 
 /* 넓은 화면의 풀페이지 스크롤 (useFullPageScroll과 같은 조건): 카드 틀을 고정하고 세트를 같은 자리에서 바꾼다 */
-@media (min-width: 992px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 768px) and (min-height: 480px) and (prefers-reduced-motion: no-preference) {
   .problem {
     padding-block: 0;
   }
@@ -426,21 +426,25 @@ const problems = [
     min-height: 0;
   }
 
+  /* 카드 틀·글자·그림 크기를 화면 높이에 맞춰 줄여, 낮은 화면(높이 480px~)에서도 카드가 잘리지 않게 한다 */
   .problem__pin {
     position: sticky;
     top: var(--header-height);
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: var(--space-5);
+    gap: clamp(8px, 2vh, 20px);
     height: calc(100svh - var(--header-height));
+    padding-block: clamp(8px, 2.5vh, 32px);
   }
 
   /* 세 장면을 같은 칸에 겹쳐 두고 지금 세트만 보인다. 카드 틀은 목록에 있어 전환 중에도 움직이지 않는다 */
   .problem__list {
     display: grid;
+    flex: 0 1 auto;
+    min-height: 0;
     margin: 0;
-    padding: clamp(32px, 5vw, 64px);
+    padding: clamp(20px, 5vh, 64px) clamp(24px, 4vw, 64px);
     border: 1px solid var(--color-border);
     border-radius: var(--lp-radius);
     background: var(--color-bg);
@@ -471,10 +475,58 @@ const problems = [
   }
 
   .problem__card {
-    min-height: clamp(360px, 50vh, 500px);
+    gap: clamp(20px, 4vw, 72px);
+    min-height: 0;
     padding: 0;
     border: 0;
     background: transparent;
+  }
+
+  .problem__num {
+    margin-bottom: clamp(6px, 1.5vh, 16px);
+  }
+
+  .problem__title {
+    font-size: clamp(1.375rem, min(3.4vw, 5vh), 2.75rem);
+  }
+
+  .problem__desc {
+    margin-top: clamp(8px, 2vh, 20px);
+    font-size: clamp(0.9375rem, min(1.4vw, 2.3vh), 1.1875rem);
+    line-height: 1.65;
+  }
+
+  .problem__art {
+    min-height: clamp(160px, 34vh, 340px);
+    padding: clamp(12px, 2.5vh, 24px);
+  }
+}
+
+/* 높이가 낮은 화면(일반 모니터·브라우저 확대)에서는 그림 안 요소를 조금 더 촘촘하게 */
+@media (min-width: 768px) and (min-height: 480px) and (max-height: 760px) and (prefers-reduced-motion: no-preference) {
+  .art-scatter {
+    gap: 8px;
+  }
+
+  .art-scatter__chip {
+    padding: 6px 12px;
+  }
+
+  .art-check {
+    gap: 8px;
+  }
+
+  .art-path {
+    padding-top: 36px;
+  }
+
+  .art-path::before {
+    top: 51px;
+  }
+
+  .art-path__dot {
+    width: 30px;
+    height: 30px;
   }
 
   .problem__dots {

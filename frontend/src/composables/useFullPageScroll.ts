@@ -4,14 +4,15 @@
  * - 트랙패드 관성: 한 제스처의 휠 이벤트 흐름이 멈출 때(간격 GESTURE_GAP_MS 이상)까지 다음 이동을 받지 않는다.
  *   관성으로 줄어들던 값이 다시 커지면(새 제스처) 이동 직후 잠깐을 빼고 받는다.
  * - 화면보다 긴 섹션(문제 장면이 쌓이는 섹션 등)은 섹션 안에서 화면 높이만큼씩 멈춘다.
- * - 넓은 화면(992px 이상, 높이 600px 이상)이고 '동작 줄이기'를 쓰지 않을 때만 켠다. 그 밖에는 기본 스크롤.
+ * - 폭 768px 이상, 높이 480px 이상이고 '동작 줄이기'를 쓰지 않을 때만 켠다. 그 밖에는 기본 스크롤.
+ *   (2026-12-10: 화면 높이가 낮은 일반 모니터·브라우저 확대 화면에서도 켜지도록 992px·600px에서 낮춤)
  * - 키보드: PageDown·PageUp·Space(입력 요소 밖)도 같은 방식으로 이동한다.
  * - 섹션 내용이 한 화면보다 크면 내용 크기를 줄여(CSS zoom, 최소 MIN_ZOOM) 한 화면에 맞춘다.
  *   data-fp-free 섹션(장면이 쌓이는 문제 섹션)은 줄이지 않고 섹션 안에서 여러 번 멈춘다.
  */
 import { onBeforeUnmount, onMounted, type Ref } from 'vue'
 
-export const FULLPAGE_MEDIA = '(min-width: 992px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)'
+export const FULLPAGE_MEDIA = '(min-width: 768px) and (min-height: 480px) and (prefers-reduced-motion: no-preference)'
 /** 섹션 요소 표시 */
 export const FULLPAGE_SECTION_ATTR = 'data-fp-section'
 /** 이동 중 매 단계와 끝에 window로 보내는 이벤트 (스크롤 위치에 따라 바뀌는 화면이 듣는다) */
